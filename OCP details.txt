@@ -1,0 +1,455 @@
+
+oc exec -n openshift-ingress-operator -c ingress-operator ingress-operator-7bc9997946-8lgx6 -- curl http://canary-openshift-ingress-canary.apps.islocp.mcxcdp.com -sS -k -D -
+
+
+
+==> Ingress operator node health issue
+
+
+[root@islbastion ~]# ssh core@islmas11.islocp.mcxcdp.com
+Red Hat Enterprise Linux CoreOS 414.92.202412110121-0
+  Part of OpenShift 4.14, RHCOS is a Kubernetes native operating system
+  managed by the Machine Config Operator (`clusteroperator/machine-config`).
+
+WARNING: Direct SSH access to machines is not recommended; instead,
+make configuration changes via `machineconfig` objects:
+  https://docs.openshift.com/container-platform/4.14/architecture/architecture-rhcos.html
+
+---
+Last login: Wed May 28 13:20:56 2025 from 192.168.182.108
+[core@islmas11 ~]$ sudo -i
+[root@islmas11 ~]# netstat -tulnp |grep -i 1936
+[root@islmas11 ~]# netstat -tulnp
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name
+tcp        0      0 192.168.182.110:40279   0.0.0.0:*               LISTEN      1873/crio
+tcp        0      0 0.0.0.0:111             0.0.0.0:*               LISTEN      1/systemd
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      1469/sshd: /usr/sbi
+tcp        0      0 127.0.0.1:29101         0.0.0.0:*               LISTEN      2534/openshift-sdn-
+tcp        0      0 127.0.0.1:29100         0.0.0.0:*               LISTEN      2574/openshift-sdn-
+tcp        0      0 127.0.0.1:9100          0.0.0.0:*               LISTEN      3735/node_exporter
+tcp        0      0 127.0.0.1:8797          0.0.0.0:*               LISTEN      2512/machine-config
+tcp        0      0 127.0.0.1:9743          0.0.0.0:*               LISTEN      2555/ovnkube-identi
+tcp        0      0 127.0.0.1:9977          0.0.0.0:*               LISTEN      4581/etcd
+tcp        0      0 127.0.0.1:9259          0.0.0.0:*               LISTEN      2541/cluster-contro
+tcp        0      0 127.0.0.1:9260          0.0.0.0:*               LISTEN      3141/config-sync-co
+tcp        0      0 127.0.0.1:10248         0.0.0.0:*               LISTEN      1956/kubelet
+tcp        0      0 192.168.182.110:9100    0.0.0.0:*               LISTEN      3892/kube-rbac-prox
+tcp        0      0 0.0.0.0:60003           0.0.0.0:*               LISTEN      1578/rpc.statd
+tcp6       0      0 :::6080                 :::*                    LISTEN      3777/cluster-kube-a
+tcp6       0      0 :::22624                :::*                    LISTEN      2491/machine-config
+tcp6       0      0 :::22623                :::*                    LISTEN      2491/machine-config
+tcp6       0      0 :::6443                 :::*                    LISTEN      3915/kube-apiserver
+tcp6       0      0 :::17697                :::*                    LISTEN      5026/cluster-kube-a
+tcp6       0      0 :::111                  :::*                    LISTEN      1/systemd
+tcp6       0      0 :::22                   :::*                    LISTEN      1469/sshd: /usr/sbi
+tcp6       0      0 :::2379                 :::*                    LISTEN      4480/etcd
+tcp6       0      0 :::2380                 :::*                    LISTEN      4480/etcd
+tcp6       0      0 :::51941                :::*                    LISTEN      1578/rpc.statd
+tcp6       0      0 :::9258                 :::*                    LISTEN      2541/cluster-contro
+tcp6       0      0 :::9537                 :::*                    LISTEN      1873/crio
+tcp6       0      0 :::9637                 :::*                    LISTEN      3232/kube-rbac-prox
+tcp6       0      0 :::9978                 :::*                    LISTEN      4480/etcd
+tcp6       0      0 :::9979                 :::*                    LISTEN      4581/etcd
+tcp6       0      0 :::9980                 :::*                    LISTEN      4770/cluster-etcd-o
+tcp6       0      0 :::9001                 :::*                    LISTEN      2876/kube-rbac-prox
+tcp6       0      0 :::9099                 :::*                    LISTEN      2527/cluster-versio
+tcp6       0      0 :::9101                 :::*                    LISTEN      3028/kube-rbac-prox
+tcp6       0      0 :::9106                 :::*                    LISTEN      3171/kube-rbac-prox
+tcp6       0      0 :::10357                :::*                    LISTEN      2504/cluster-policy
+tcp6       0      0 :::10250                :::*                    LISTEN      1956/kubelet
+tcp6       0      0 :::10259                :::*                    LISTEN      3131/kube-scheduler
+tcp6       0      0 :::10256                :::*                    LISTEN      2534/openshift-sdn-
+tcp6       0      0 :::10257                :::*                    LISTEN      2133/kube-controlle
+udp        0      0 0.0.0.0:111             0.0.0.0:*                           1/systemd
+udp        0      0 127.0.0.1:323           0.0.0.0:*                           1117/chronyd
+udp        0      0 127.0.0.1:906           0.0.0.0:*                           1578/rpc.statd
+udp        0      0 0.0.0.0:52753           0.0.0.0:*                           1578/rpc.statd
+udp        0      0 0.0.0.0:4789            0.0.0.0:*                           -
+udp6       0      0 :::44513                :::*                                1578/rpc.statd
+udp6       0      0 :::111                  :::*                                1/systemd
+udp6       0      0 ::1:323                 :::*                                1117/chronyd
+udp6       0      0 :::4789                 :::*                                -
+[root@islmas11 ~]#
+
+[root@islbastion ~]# ssh core@islmas12.islocp.mcxcdp.com
+Red Hat Enterprise Linux CoreOS 414.92.202412110121-0
+  Part of OpenShift 4.14, RHCOS is a Kubernetes native operating system
+  managed by the Machine Config Operator (`clusteroperator/machine-config`).
+
+WARNING: Direct SSH access to machines is not recommended; instead,
+make configuration changes via `machineconfig` objects:
+  https://docs.openshift.com/container-platform/4.14/architecture/architecture-rhcos.html
+
+---
+Last login: Wed May 28 11:17:55 2025 from 192.168.182.108
+[core@islmas12 ~]$ sudo -i
+[root@islmas12 ~]# netstat -tulnp |grep -i 1936
+tcp6       0      0 :::1936                 :::*                    LISTEN      577316/openshift-ro
+[root@islmas12 ~]#
+logout
+[core@islmas12 ~]$
+logout
+Connection to islmas12.islocp.mcxcdp.com closed.
+[root@islbastion ~]# ssh core@islmas13.islocp.mcxcdp.com
+Red Hat Enterprise Linux CoreOS 414.92.202412110121-0
+  Part of OpenShift 4.14, RHCOS is a Kubernetes native operating system
+  managed by the Machine Config Operator (`clusteroperator/machine-config`).
+
+WARNING: Direct SSH access to machines is not recommended; instead,
+make configuration changes via `machineconfig` objects:
+  https://docs.openshift.com/container-platform/4.14/architecture/architecture-rhcos.html
+
+---
+Last login: Wed May 28 13:08:53 2025 from 192.168.182.108
+[core@islmas13 ~]$ sudo -i
+[root@islmas13 ~]# netstat -tulnp |grep -i 1936
+tcp6       0      0 :::1936                 :::*                    LISTEN      2367/openshift-rout
+[root@islmas13 ~]#
+logout
+[core@islmas13 ~]$
+logout
+Connection to islmas13.islocp.mcxcdp.com closed.
+[root@islbastion ~]#
+
+
+
+
+##########################################################################################################
+=====>> https://access.redhat.com/solutions/5891131
+
+
+[root@islbastion ~]# for i in `oc get po  -n openshift-ingress-canary | grep -vi name | awk '{print $1}' ` ; do echo -e "\t---- $i ----" ; oc exec -n openshift-ingress-canary $i  --  curl -s -D - http://localhost:8080/ ; done
+        ---- ingress-canary-2b577 ----
+HTTP/1.1 200 OK
+X-Request-Port: 8080
+Date: Wed, 28 May 2025 12:48:53 GMT
+Content-Length: 22
+Content-Type: text/plain; charset=utf-8
+
+Healthcheck requested
+        ---- ingress-canary-flzzx ----
+HTTP/1.1 200 OK
+X-Request-Port: 8080
+Date: Wed, 28 May 2025 12:48:53 GMT
+Content-Length: 22
+Content-Type: text/plain; charset=utf-8
+
+Healthcheck requested
+        ---- ingress-canary-k28f8 ----
+HTTP/1.1 200 OK
+X-Request-Port: 8080
+Date: Wed, 28 May 2025 12:48:53 GMT
+Content-Length: 22
+Content-Type: text/plain; charset=utf-8
+
+Healthcheck requested
+[root@islbastion ~]# SVC_IP=$(oc get svc -n openshift-ingress-canary -ojsonpath={..clusterIP})
+[root@islbastion ~]# for i in `oc get po -n openshift-ingress-operator | grep -v NAME| awk '{print $1}' ` ; do oc exec -n openshift-ingress-operator -c ingress-operator $i -- curl -s -D - http://${SVC_IP}:8080 ; done
+HTTP/1.1 200 OK
+X-Request-Port: 8080
+Date: Wed, 28 May 2025 12:49:48 GMT
+Content-Length: 22
+Content-Type: text/plain; charset=utf-8
+
+Healthcheck requested
+[root@islbastion ~]# ROUTE=$(oc get route -n openshift-ingress-canary -ojsonpath={..host})
+[root@islbastion ~]# for i in `oc get po -n openshift-ingress-operator | grep -v NAME| awk '{print $1}' ` ; do oc exec -n openshift-ingress-operator -c ingress-operator $i -- curl http://${ROUTE} -sS -k -D - ; done
+curl: (7) Failed to connect to canary-openshift-ingress-canary.apps.islocp.mcxcdp.com port 80: Connection refused
+command terminated with exit code 7
+[root@islbastion ~]# ROUTE=$(oc get route -n openshift-ingress-canary -ojsonpath={..host})
+[root@islbastion ~]# for i in `oc get po -n openshift-ingress-operator | grep -v NAME| awk '{print $1}' ` ; do oc exec -n openshift-ingress-operator -c ingress-operator $i -- dig ${ROUTE} +nocmd +noall +answer ; done
+canary-openshift-ingress-canary.apps.islocp.mcxcdp.com. 176 IN A 192.168.182.117
+[root@islbastion ~]# oc get pods -o wide -n openshift-ingress
+NAME                              READY   STATUS    RESTARTS   AGE   IP                NODE                         NOMINATED NODE   READINESS GATES
+router-default-7d7b648f5f-8qjx5   1/1     Running   0          42m   192.168.182.112   islmas13.islocp.mcxcdp.com   <none>           <none>
+router-default-7d7b648f5f-k5wl2   1/1     Running   0          41m   192.168.182.111   islmas12.islocp.mcxcdp.com   <none>           <none>
+[root@islbastion ~]# ROUTE=$(oc get route -n openshift-ingress-canary -ojsonpath={..host})
+[root@islbastion ~]# ROUTER=$(oc get pod -n openshift-ingress -o wide | grep -v NAME | grep Running | grep router-default | awk {'print $6'} | head -n 1)
+[root@islbastion ~]# curl -k -v --noproxy '*' --resolve ${ROUTE}:443:${ROUTER} https://${ROUTE}
+* Added canary-openshift-ingress-canary.apps.islocp.mcxcdp.com:443:192.168.182.112 to DNS cache
+* Rebuilt URL to: https://canary-openshift-ingress-canary.apps.islocp.mcxcdp.com/
+* Hostname canary-openshift-ingress-canary.apps.islocp.mcxcdp.com was found in DNS cache
+*   Trying 192.168.182.112...
+* TCP_NODELAY set
+* Connected to canary-openshift-ingress-canary.apps.islocp.mcxcdp.com (192.168.182.112) port 443 (#0)
+* ALPN, offering h2
+* ALPN, offering http/1.1
+* successfully set certificate verify locations:
+*   CAfile: /etc/pki/tls/certs/ca-bundle.crt
+  CApath: none
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, [no content] (0):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, [no content] (0):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, [no content] (0):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, [no content] (0):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, [no content] (0):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_128_GCM_SHA256
+* ALPN, server did not agree to a protocol
+* Server certificate:
+*  subject: CN=*.apps.islocp.mcxcdp.com
+*  start date: May 27 22:03:32 2025 GMT
+*  expire date: May 27 22:03:33 2027 GMT
+*  issuer: CN=ingress-operator@1748383411
+*  SSL certificate verify result: self signed certificate in certificate chain (19), continuing anyway.
+* TLSv1.3 (OUT), TLS app data, [no content] (0):
+> GET / HTTP/1.1
+> Host: canary-openshift-ingress-canary.apps.islocp.mcxcdp.com
+> User-Agent: curl/7.61.1
+> Accept: */*
+>
+* TLSv1.3 (IN), TLS handshake, [no content] (0):
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+* TLSv1.3 (IN), TLS handshake, [no content] (0):
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+* TLSv1.3 (IN), TLS app data, [no content] (0):
+< HTTP/1.1 200 OK
+< x-request-port: 8080
+< date: Wed, 28 May 2025 12:52:02 GMT
+< content-length: 22
+< content-type: text/plain; charset=utf-8
+< set-cookie: c6e529a6ab19a530fd4f1cceb91c08a9=41aaff0931b55d4e5e694beeb3ac4a9f; path=/; HttpOnly; Secure; SameSite=None
+<
+Healthcheck requested
+* Connection #0 to host canary-openshift-ingress-canary.apps.islocp.mcxcdp.com left intact
+[root@islbastion ~]#
+
+
+
+################################################################################################################################
+
+===>Both should resolve to your HAProxy VIP usually the external IP used in your HAProxy for *.apps routing. 
+
+
+[root@islbastion ~]# dig oauth-openshift.apps.islocp.mcxcdp.com
+
+; <<>> DiG 9.11.36-RedHat-9.11.36-16.el8_10.4 <<>> oauth-openshift.apps.islocp.mcxcdp.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 8839
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 2
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 8cd2fe805725432aaeef5f0068369827be78e004dc0b83c9 (good)
+;; QUESTION SECTION:
+;oauth-openshift.apps.islocp.mcxcdp.com.        IN A
+
+;; ANSWER SECTION:
+oauth-openshift.apps.islocp.mcxcdp.com. 86400 IN A 192.168.182.117
+
+;; AUTHORITY SECTION:
+mcxcdp.com.             86400   IN      NS      isldns.mcxcdp.com.
+
+;; ADDITIONAL SECTION:
+isldns.mcxcdp.com.      86400   IN      A       192.168.182.118
+
+;; Query time: 1 msec
+;; SERVER: 192.168.182.118#53(192.168.182.118)
+;; WHEN: Wed May 28 10:26:37 UTC 2025
+;; MSG SIZE  rcvd: 148
+
+[root@islbastion ~]# dig console-openshift-console.apps.islocp.mcxcdp.com
+
+; <<>> DiG 9.11.36-RedHat-9.11.36-16.el8_10.4 <<>> console-openshift-console.apps.islocp.mcxcdp.com
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 42983
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 1, ADDITIONAL: 2
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: e271a02663a9dbf8ac1d99386836983529b9ad8e48260db6 (good)
+;; QUESTION SECTION:
+;console-openshift-console.apps.islocp.mcxcdp.com. IN A
+
+;; ANSWER SECTION:
+console-openshift-console.apps.islocp.mcxcdp.com. 86400 IN A 192.168.182.117
+
+;; AUTHORITY SECTION:
+mcxcdp.com.             86400   IN      NS      isldns.mcxcdp.com.
+
+;; ADDITIONAL SECTION:
+isldns.mcxcdp.com.      86400   IN      A       192.168.182.118
+
+;; Query time: 1 msec
+;; SERVER: 192.168.182.118#53(192.168.182.118)
+;; WHEN: Wed May 28 10:26:51 UTC 2025
+;; MSG SIZE  rcvd: 158
+
+[root@islbastion ~]#
+#################################################################################################
+
+
+===>> Haproxy configs.
+
+
+
+
+[root@islslb ~]# cat /etc/haproxy/haproxy.cfg
+#---------------------------------------------------------------------
+# Example configuration for a possible web application.  See the
+# full configuration options online.
+#
+#   https://www.haproxy.org/download/1.8/doc/configuration.txt
+#
+#---------------------------------------------------------------------
+
+#---------------------------------------------------------------------
+# Global settings
+#---------------------------------------------------------------------
+global
+    # to have these messages end up in /var/log/haproxy.log you will
+    # need to:
+    #
+    # 1) configure syslog to accept network log events.  This is done
+    #    by adding the '-r' option to the SYSLOGD_OPTIONS in
+    #    /etc/sysconfig/syslog
+    #
+    # 2) configure local2 events to go to the /var/log/haproxy.log
+    #   file. A line like the following can be added to
+    #   /etc/sysconfig/syslog
+    #
+    #    local2.*                       /var/log/haproxy.log
+    #
+    log         127.0.0.1 local2
+
+    chroot      /var/lib/haproxy
+    pidfile     /var/run/haproxy.pid
+    maxconn     4000
+    user        haproxy
+    group       haproxy
+    daemon
+
+    # turn on stats unix socket
+    stats socket /var/lib/haproxy/stats
+
+    # utilize system-wide crypto-policies
+    ssl-default-bind-ciphers PROFILE=SYSTEM
+    ssl-default-server-ciphers PROFILE=SYSTEM
+
+#---------------------------------------------------------------------
+# common defaults that all the 'listen' and 'backend' sections will
+# use if not designated in their block
+#---------------------------------------------------------------------
+defaults
+    mode                    http
+    log                     global
+    option                  httplog
+    option                  dontlognull
+    option http-server-close
+    option forwardfor       except 127.0.0.0/8
+    option                  redispatch
+    retries                 3
+    timeout http-request    10s
+    timeout queue           1m
+    timeout connect         10s
+    timeout client          1m
+    timeout server          1m
+    timeout http-keep-alive 10s
+    timeout check           10s
+    maxconn                 3000
+
+    # Enable HAProxy stats
+    listen stats
+       bind :1936
+       stats uri /stats
+       stats refresh 10000ms
+
+#---------------------------------------------------------------------
+# main frontend which proxys to the backends
+#---------------------------------------------------------------------
+frontend main
+    bind *:5000
+    acl url_static       path_beg       -i /static /images /javascript /stylesheets
+    acl url_static       path_end       -i .jpg .gif .png .css .js
+
+    use_backend static          if url_static
+    default_backend             app
+
+#---------------------------------------------------------------------
+# static backend for serving up images, stylesheets and such
+#---------------------------------------------------------------------
+backend static
+    balance     roundrobin
+    server      static 127.0.0.1:4331 check
+
+#---------------------------------------------------------------------
+# round robin balancing between the various backends
+#---------------------------------------------------------------------
+backend app
+    balance     roundrobin
+    server  app1 127.0.0.1:5001 check
+    server  app2 127.0.0.1:5002 check
+    server  app3 127.0.0.1:5003 check
+    server  app4 127.0.0.1:5004 check
+
+frontend api.islocp.mcxcdp.com
+    bind *:6443
+    default_backend api.6443
+    mode tcp
+    option tcplog
+frontend 192.168.182.114
+    bind *:22623
+    default_backend api.22623
+    mode tcp
+    option tcplog
+frontend api-int.islocp.mcxcdp.com
+    bind *:22623
+    default_backend api-int.22623
+    mode tcp
+    option tcplog
+
+backend api.6443
+    balance  source
+    mode    tcp
+    server  master1 192.168.182.110:6443 check
+    server  master2 192.168.182.111:6443 check
+    server  master3 192.168.182.112:6443 check
+    server  bootstrap 192.168.182.122:6443 check
+backend api.22623
+    balance  source
+    mode    tcp
+    server  master1 192.168.182.110:22623 check
+    server  master2 192.168.182.111:22623 check
+    server  master3 192.168.182.112:22623 check
+    server  bootstrap 192.168.182.122:22623 check
+backend api-int.22623
+    balance  source
+    mode    tcp
+    server  master1 192.168.182.110:22623 check
+    server  master2 192.168.182.111:22623 check
+    server  master3 192.168.182.112:22623 check
+    server  bootstrap 192.168.182.122:22623 check
+
+frontend in
+    bind *:443
+    acl valid_domains hdr_end(host) -i .apps.islocp.mcxcdp.com
+    default_backend ingress-router
+    mode tcp
+    option tcplog
+
+backend ingress-router
+    balance source
+    mode tcp
+    server  worker1 192.168.182.91:443 check
+    server  worker2 192.168.182.92:443 check
+    server  worker3 192.168.182.96:443 check
+    server  worker4 192.168.182.98:443 check
+    server  worker5 192.168.182.99:443 check
+[root@islslb ~]#
+[root@islslb ~]#
+[root@islslb ~]#
+[root@islslb ~]# ip r
+default via 192.168.182.1 dev ens3 proto static metric 100
+192.168.182.0/24 dev ens3 proto kernel scope link src 192.168.182.113 metric 100
+[root@islslb ~]#
+
+

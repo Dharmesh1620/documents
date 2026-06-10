@@ -1,0 +1,48 @@
+Login to ansible & switch to mcx-infra
+
+Below process is for NFR same we can use for DC-DR with different IP.
+===========================================================================
+[skyline@ansible ~]$
+[skyline@ansible ~]$ sudo -i
+[sudo] password for skyline:
+
+[root@ansible ~]# su - mcx-infra
+Last login: Wed Mar 25 05:54:48 IST 2026 on pts/2
+
+[mcx-infra@ansible ~]$ oc login https://api.nfrocp.mcxnfr.com:6443 -u ocadmin -p '#Notifie$@Jul25#'
+Login successful.
+
+Check which server need to be cordon using below command
+[mcx-infra@ansible ~]$ oc get no -o wide
+NAME                             STATUS                     ROLES                  AGE      VERSION    INTERNAL-IP      EXTERNAL-IP   OS-IMAGE                                                KERNEL-VERSION                   CONTAINER-RUNTIME
+cclnfroitest.nfrocp.mcxnfr.com   Ready                      worker                 549d     v1.31.14   192.168.80.70    <none>        Red Hat Enterprise Linux 8.10 (Ootpa)                   4.18.0-553.100.1.el8_10.x86_64   cri-o://1.31.13-3.rhaos4.18.gite0b87e5.el8
+nfrkafka1.nfrocp.mcxnfr.com      Ready                      worker                 3y288d   v1.31.14   192.168.80.112   <none>        Red Hat Enterprise Linux 8.10 (Ootpa)                   4.18.0-553.100.1.el8_10.x86_64   cri-o://1.31.13-3.rhaos4.18.gite0b87e5.el8
+nfrkafka2.nfrocp.mcxnfr.com      Ready                      worker                 3y288d   v1.31.14   192.168.80.113   <none>        Red Hat Enterprise Linux 8.10 (Ootpa)                   4.18.0-553.100.1.el8_10.x86_64   cri-o://1.31.13-3.rhaos4.18.gite0b87e5.el8
+nfrkafka3.nfrocp.mcxnfr.com      Ready                      worker                 3y288d   v1.31.14   192.168.80.114   <none>        Red Hat Enterprise Linux 8.10 (Ootpa)                   4.18.0-553.100.1.el8_10.x86_64   cri-o://1.31.13-3.rhaos4.18.gite0b87e5.el8
+nfrmas11.nfrocp.mcxnfr.com       Ready                      control-plane,master   3y289d   v1.31.14   192.168.80.95    <none>        Red Hat Enterprise Linux CoreOS 418.94.202512022246-0   5.14.0-427.102.1.el9_
+
+Use below command tp make node cordon
+[mcx-infra@ansible ~]$ oc adm cordon nfrkafka1.nfrocp.mcxnfr.com
+node/nfrkafka1.nfrocp.mcxnfr.com cordoned
+
+Verify if SchedulingDisabled for that node.
+[mcx-infra@ansible ~]$ oc get no
+NAME                             STATUS                     ROLES                  AGE      VERSION
+cclnfroitest.nfrocp.mcxnfr.com   Ready                      worker                 549d     v1.31.14
+nfrkafka1.nfrocp.mcxnfr.com      Ready,SchedulingDisabled   worker                 3y288d   v1.31.14
+nfrkafka2.nfrocp.mcxnfr.com      Ready                      worker                 3y288d   v1.31.14
+nfrkafka3.nfrocp.mcxnfr.com      Ready                      worker                 3y288d   v1.31.14
+nfrmas11.nfrocp.mcxnfr.com       Ready                      control-plane,master   3y289d   v1.31.14
+nfrmas12.nfrocp.mcxnfr.com       Ready                      control-plane,master   3y289d   v1.31.14
+nfrmas13.nfrocp.mcxnfr.com       Ready                      control-plane,master   3y289d   v1.31.14
+nfrrms11.nfrocp.mcxnfr.com       Ready                      worker                 3y288d   v1.31.14
+nfrrms12.nfrocp.mcxnfr.com       Ready                      worker                 3y286d   v1.31.14
+nfrrms13.nfrocp.mcxnfr.com       Ready                      worker                 3y286d   v1.31.14
+nfrrms14.nfrocp.mcxnfr.com       Ready                      worker                 3y286d   v1.31.14
+nfrrms15.nfrocp.mcxnfr.com       Ready                      worker                 279d     v1.31.14
+nfrrms21.nfrocp.mcxnfr.com       Ready,SchedulingDisabled   worker                 3y286d   v1.31.14
+nfrrms22.nfrocp.mcxnfr.com       Ready                      worker                 3y286d   v1.31.14
+nfrrms23.nfrocp.mcxnfr.com       Ready                      worker                 3y288d   v1.31.14
+nfrrms24.nfrocp.mcxnfr.com       Ready                      worker                 3y286d   v1.31.14
+
+	

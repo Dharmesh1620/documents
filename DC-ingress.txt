@@ -1,0 +1,278 @@
+[root@dcansible ~]# date
+Sat May 30 14:38:57 IST 2026
+[root@dcansible ~]# oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   True        False         False      57d
+baremetal                                  4.18.30   True        False         False      3y343d
+cloud-controller-manager                   4.18.30   True        False         False      3y343d
+cloud-credential                           4.18.30   True        False         False      3y343d
+cluster-autoscaler                         4.18.30   True        False         False      3y343d
+config-operator                            4.18.30   True        False         False      3y343d
+console                                    4.18.30   True        False         False      88d
+control-plane-machine-set                  4.18.30   True        False         False      2y312d
+csi-snapshot-controller                    4.18.30   True        False         False      3y14d
+dns                                        4.18.30   True        False         False      489d
+etcd                                       4.18.30   True        False         False      3y343d
+image-registry                             4.18.30   True        False         False      2y313d
+ingress                                    4.18.30   True        False         False      636d
+insights                                   4.18.30   True        False         False      3y343d
+kube-apiserver                             4.18.30   True        False         False      3y343d
+kube-controller-manager                    4.18.30   True        False         False      3y343d
+kube-scheduler                             4.18.30   True        False         False      3y343d
+kube-storage-version-migrator              4.18.30   True        False         False      41d
+machine-api                                4.18.30   True        False         False      3y343d
+machine-approver                           4.18.30   True        False         False      3y343d
+machine-config                             4.18.30   True        False         False      265d
+marketplace                                4.18.30   True        False         False      3y343d
+monitoring                                 4.18.30   True        False         False      41d
+network                                    4.18.30   True        False         False      3y343d
+node-tuning                                4.18.30   True        False         False      57d
+olm                                        4.18.30   True        False         False      57d
+openshift-apiserver                        4.18.30   True        False         False      57d
+openshift-controller-manager               4.18.30   True        False         False      2y312d
+openshift-samples                          4.18.30   True        False         False      174d
+operator-lifecycle-manager                 4.18.30   True        False         False      3y343d
+operator-lifecycle-manager-catalog         4.18.30   True        False         False      3y343d
+operator-lifecycle-manager-packageserver   4.18.30   True        False         False      57d
+service-ca                                 4.18.30   True        False         False      3y343d
+storage                                    4.18.30   True        False         False      3y343d
+[root@dcansible ~]#
+[root@dcansible ~]# oc get mcp
+NAME     CONFIG                                             UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
+master   rendered-master-ce2c1489ae1dc350d1e4c2b6a5994e33   True      False      False      3              3                   3                     0                      3y343d
+worker   rendered-worker-74c73920b5650e37b0484e9ec4c970ef   True      False      False      14             14                  14                    0                      3y343d
+[root@dcansible ~]#
+
+[root@dcansible ~]# oc get no
+NAME                        STATUS   ROLES                  AGE      VERSION
+dckafka1.dcocp.mcxcdp.com   Ready    worker                 3y235d   v1.31.14
+dckafka2.dcocp.mcxcdp.com   Ready    worker                 3y343d   v1.31.14
+dckafka3.dcocp.mcxcdp.com   Ready    worker                 3y343d   v1.31.14
+dcmas11.dcocp.mcxcdp.com    Ready    control-plane,master   3y343d   v1.31.14
+dcmas12.dcocp.mcxcdp.com    Ready    control-plane,master   3y343d   v1.31.14
+dcmas13.dcocp.mcxcdp.com    Ready    control-plane,master   3y343d   v1.31.14
+dcrms11.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms12.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms13.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms14.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms15.dcocp.mcxcdp.com    Ready    worker                 499d     v1.31.14
+dcrms16.dcocp.mcxcdp.com    Ready    worker                 245d     v1.31.14
+dcrms17.dcocp.mcxcdp.com    Ready    worker                 243d     v1.31.14
+dcrms21.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms22.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms23.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+dcrms24.dcocp.mcxcdp.com    Ready    worker                 3y343d   v1.31.14
+[root@dcansible ~]#
+
+
+[root@dcansible ~]# oc get secret router-certs-default -o yaml -n openshift-ingress | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=Jun  1 12:03:23 2024 GMT
+notAfter=Jun  1 12:03:24 2026 GMT
+issuer=CN = ingress-operator@1717243404
+subject=CN = *.apps.dcocp.mcxcdp.com
+[root@dcansible ~]#
+
+[root@dcansible ~]# oc get secret router-ca -oyaml -n openshift-ingress-operator | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=Jun  1 12:03:23 2024 GMT
+notAfter=Jun  1 12:03:24 2026 GMT
+issuer=CN = ingress-operator@1717243404
+subject=CN = ingress-operator@1717243404
+[root@dcansible ~]#
+
+[root@dcansible ~]# oc project openshift-ingress-operator
+Now using project "openshift-ingress-operator" on server "https://api.dcocp.mcxcdp.com:6443".
+[root@dcansible ~]# oc get secret
+NAME                               TYPE                                  DATA   AGE
+builder-dockercfg-7ngl2            kubernetes.io/dockercfg               1      3y343d
+builder-token-gss96                kubernetes.io/service-account-token   4      3y343d
+builder-token-lmxsw                kubernetes.io/service-account-token   4      3y343d
+default-dockercfg-7jl5s            kubernetes.io/dockercfg               1      3y343d
+default-token-8ndf9                kubernetes.io/service-account-token   4      3y343d
+default-token-chqfw                kubernetes.io/service-account-token   4      3y343d
+deployer-dockercfg-zfxs2           kubernetes.io/dockercfg               1      3y343d
+deployer-token-ghwt8               kubernetes.io/service-account-token   4      3y343d
+deployer-token-nxvtt               kubernetes.io/service-account-token   4      3y343d
+ingress-operator-dockercfg-w7lt7   kubernetes.io/dockercfg               1      3y343d
+ingress-operator-token-j9bmg       kubernetes.io/service-account-token   4      3y343d
+ingress-operator-token-qjklf       kubernetes.io/service-account-token   4      3y343d
+metrics-tls                        kubernetes.io/tls                     2      3y343d
+router-ca                          kubernetes.io/tls                     2      727d
+[root@dcansible ~]#
+
+
+
+[root@dcansible ~]# pwd
+/root
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]# oc get secret router-ca -oyaml > router-ca.yaml
+[root@dcansible ~]#
+
+
+
+
+
+[root@dcansible ~]# cat /root/router-ca.yaml
+apiVersion: v1
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURERENDQWZTZ0F3SUJBZ0lCQVRBTkJna3Foa2lHOXcwQkFRc0ZBREFtTVNRd0lnWURWUVFEREJ0cGJtZHkKWlhOekxXOXdaWEpoZEc5eVFERTNNVGN5TkRNME1EUXdIaGNOTWpRd05qQXhNVEl3TXpJeldoY05Nall3TmpBeApNVEl3TXpJMFdqQW1NU1F3SWdZRFZRUUREQnRwYm1keVpYTnpMVzl3WlhKaGRHOXlRREUzTVRjeU5ETTBNRFF3CmdnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURTNkR2dnM4RGxIUWY2UStWUlV2T2gKZXFoaDZrTml5aXpVSkFMVjBRdG1MUDF2YThubUZYR2xkVS91RGxRSkdyWVdqZVZ4dEhmOTlqUFora1dSVElLNApocG4ya2RVMmhFa0ZlT0FYaEI0YnVORHJMMVFsK3VaK01tUHNBM1VKOW1zd3VhZ2FYOGxLWTZKTDFOTWNqWmZFCm9TNTdld2s4NlJka29pdXo4TCs1czNRZ1Iwby9WblNnektETWx0NGNoa0FMQUIrUUtDYzlUdkNzb1grWTRKRksKMDZXL1h4QkFpeXp0VnRhUTkyY01BMjVZSG1oU0F0ZExCOTI0R2RGOWlTVVZpK1NVKzM4dXhUZzZwVDN6TVQrUQpQOC9mNWdVZHJBOVNldUFtR3UwNGw2SnozbXJoUnF1dVRrVy8xTDlVNnBnN2xMQlRlbEY3OTZHbmFTOVB4L1BKCkFnTUJBQUdqUlRCRE1BNEdBMVVkRHdFQi93UUVBd0lDcERBU0JnTlZIUk1CQWY4RUNEQUdBUUgvQWdFQU1CMEcKQTFVZERnUVdCQlNlMXJaa1REaml6Y2hUUGR3YnZWa0NtdTBrY0RBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQQpMMUZ3UDZoZ0ExL3NpRlM3OVUzZDJCcW0zbXoxTU9jOWM1VFMvd0lzM1lpc0NMd1Fuc041UHZZU0JsdU5pMUhuCk1VWHRCZWZXaVd5ZzFJcTFOc3lEZC9yTDNRODgwUmFZNVVVTDVFNVFyK1Z6NVRBd1F4bFBMRDI1cTJ1K2JwS3YKQUJnVVAwZnhHaHRzN3p2Ui8vanpocGNRVGJybXBqeWxXRkExeG9SVmtlUUcvUDJRbWtLcG9KL3ROa0RaVVdHZgp0TkxQZVdrNWdjd0ptL0phUHE1V3pkRGRBTE9iVTZvUXk0ditmaVFtT3V0ZTdWRjNQWTJnNGRhZjRKazlBOU1lCk5lckFBTG53Ry92d1EzVW9lTmI1SUxpYmlGY2RMcFlKU2UxNkVDQnNMMzFveEIrWjY2czI4a213MjJiazVDUVkKVTNrdjE1VUJDMHJZS2dMZlRydnhZZz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBMHVnNzc3UEE1UjBIK2tQbFVWTHpvWHFvWWVwRFlzb3MxQ1FDMWRFTFppejliMnZKCjVoVnhwWFZQN2c1VUNScTJGbzNsY2JSMy9mWXoyZnBGa1V5Q3VJYVo5cEhWTm9SSkJYamdGNFFlRzdqUTZ5OVUKSmZybWZqSmo3QU4xQ2Zack1MbW9HbC9KU21PaVM5VFRISTJYeEtFdWUzc0pQT2tYWktJcnMvQy91Yk4wSUVkSwpQMVowb015Z3pKYmVISVpBQ3dBZmtDZ25QVTd3cktGL21PQ1JTdE9sdjE4UVFJc3M3VmJXa1BkbkRBTnVXQjVvClVnTFhTd2ZkdUJuUmZZa2xGWXZrbFB0L0xzVTRPcVU5OHpFL2tEL1AzK1lGSGF3UFVucmdKaHJ0T0plaWM5NXEKNFVhcnJrNUZ2OVMvVk9xWU81U3dVM3BSZS9laHAya3ZUOGZ6eVFJREFRQUJBb0lCQUNKelByOFR2SkZ3SVlwMgpwckdXL0NiSFUxUFRJVGkwejRmRGJoY2c4MXk0UXBsOW9OZ05icWZaTnJvcTZ2MGx1TktNVVFzMnNGYnliVnZRCnJxWmlPZ1FNTUgvL0tEV2tmQTBCeHBEd3lyNDZmUjI5ZUdCUDBIQ1NxSkczcXRsNnY5MlFwZTNROFo5T0VRZVQKOXZ2MkFQRmtacVJTMzVwc2RKN0NncUw4MDBSd3lMRzg0WnlTT2dWTzZQZWp5bWpsRWxrNTR1VDZqNEkwOE5TSApHL1Y1REwwaHVQb0JSTWJGMnJnUXpiRXUxRUd3U0FoU3VtWVlPeUJtRnk3Q0ozandGdUtwVHRBcTVYdVMyNGtLCjB4K2NHazRIMHFzbzduRWczZkZGRUVaRnNvL2w5NHp5VHo0UE9FU05TT2NHTFlSUnpxODMxVGFxN1dHY3cra1cKZnlmSjNjVUNnWUVBOGNmZEt0VThrRkZOR1VWZ2pYVVhwbGtMUFEwUFg0TXlYd2tIdDdaSHZrMkNzaVBDV1JYVwpKL3dVQUVJVWNvR2RKTFdIbFErSHVJZVNrd0lQdWZnY3pjS1hLaVZ3Yi9JUUR6akgxZUdsNUp6UTdMSHpyMm04ClNCY0wvZ0pBM3owaWJNSmFvRUtTSERDVFJVdEppUWQ3cDEvL3NOeURaS1JoV0NUQkRxYnJqYU1DZ1lFQTMwK04KZFpjRC93NjlsRzI1dnR1SGZUVFZKZUdZSW9LazV1M25NL0JZNjdaYUorb1huWFZOeTJJWldoOXR0ODk1Y3hCUQpCYmo3NUYvTmw3R3QwMitIUmNidlBaZk1LWFdwcmNmUkhGaWlyR3hFa1JVNm92R2dwUnFBMm8wZlJBL0ZxM2pqCndRdWxqdjZROHpNUXIvMDk1SnoyYi9mbjRjNEt0bEtteUZhU2Q2TUNnWUVBMlU5aUlkVjJrZUFCQSsydlVuVWoKeElmVDZoT0s5YlhkMkQwdGlwbHk4a0NJYjhSa01kM0dsam1qWUhnRUdNY1dqcC82TktlNHZNcGRtM1FHM29kNgpuQldCK0llZC8zLzVuelRScUJNZ0g5SXlsZ3Q3a3ZYZUhJMWFZZnQwZ3pGWGQ1bFlDeUxLWUR2b29pZUErSUNaClMxNmxXamxZZjJTZmViSFBNM1FqMHpFQ2dZQlFiMkV1dCtTU25JYWd6aDBYcUE5WGhBNDZoTlc5cUgwcFNRdjgKWTFoRUh2eStYODE5dytEdm56Z3VoQitMRThwVkxjMEZJcXBvaWpHTnNFeENXbXZKTUd6QUxNczNLOUNnYmRiZQpkUGF6VUpRcUJoR0cyNjNYaW9KYk5uWEttRHZGRmRoRGtxUmhxMFFldFlnUFBCSnRKRFNJQkMyYjRoRnR0cnVvCmNiWjBMUUtCZ1FEcU1kaVppcFpkZVpZODdxMkhnRU1MY3gvTDBOaXVkb3M2NEZRc0luZ3k3WjZzN0R6NVFhSnoKckxBc2ZIQ0FjL2l3Y1lUb1V5UVVnemdCckIxOC81UnBsbE9zWXhLbjcyd1ppWHcxQ1R2b2twOStzc1d2cUVVSQpkV3dCaTBkeEo4aWJ0MlZhMnJPYlp6MTJHdGhsUGF0R1JhSlFHMUsyeUV3NkhOYXNqTjRvWnc9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+kind: Secret
+metadata:
+  creationTimestamp: "2024-06-01T12:03:24Z"
+  name: router-ca
+  namespace: openshift-ingress-operator
+  resourceVersion: "1213234324"
+  uid: 863bd329-3341-4908-b47b-7ad781c6a06b
+type: kubernetes.io/tls
+[root@dcansible ~]#
+
+
+
+
+
+[root@dcansible ~]# oc get secret
+NAME                               TYPE                                  DATA   AGE
+builder-dockercfg-7ngl2            kubernetes.io/dockercfg               1      3y343d
+builder-token-gss96                kubernetes.io/service-account-token   4      3y343d
+builder-token-lmxsw                kubernetes.io/service-account-token   4      3y343d
+default-dockercfg-7jl5s            kubernetes.io/dockercfg               1      3y343d
+default-token-8ndf9                kubernetes.io/service-account-token   4      3y343d
+default-token-chqfw                kubernetes.io/service-account-token   4      3y343d
+deployer-dockercfg-zfxs2           kubernetes.io/dockercfg               1      3y343d
+deployer-token-ghwt8               kubernetes.io/service-account-token   4      3y343d
+deployer-token-nxvtt               kubernetes.io/service-account-token   4      3y343d
+ingress-operator-dockercfg-w7lt7   kubernetes.io/dockercfg               1      3y343d
+ingress-operator-token-j9bmg       kubernetes.io/service-account-token   4      3y343d
+ingress-operator-token-qjklf       kubernetes.io/service-account-token   4      3y343d
+metrics-tls                        kubernetes.io/tls                     2      3y343d
+router-ca                          kubernetes.io/tls                     2      727d
+
+
+
+[root@dcansible ~]# oc get po
+NAME                                READY   STATUS    RESTARTS   AGE
+ingress-operator-765fd96c4d-p9nn9   2/2     Running   0          57d
+[root@dcansible ~]#
+
+
+
+[root@dcansible ~]# oc delete secret router-ca
+secret "router-ca" deleted
+[root@dcansible ~]#
+
+[root@dcansible ~]# oc get po
+NAME                                READY   STATUS    RESTARTS   AGE
+ingress-operator-765fd96c4d-p9nn9   2/2     Running   0          57d
+[root@dcansible ~]# oc delete pod --all
+pod "ingress-operator-765fd96c4d-p9nn9" deleted
+[root@dcansible ~]#
+[root@dcansible ~]#
+
+
+[root@dcansible ~]# oc get po
+NAME                                READY   STATUS              RESTARTS   AGE
+ingress-operator-765fd96c4d-79t47   0/2     ContainerCreating   0          10s
+[root@dcansible ~]#
+[root@dcansible ~]#
+
+
+[root@dcansible ~]# oc get secret router-ca
+Error from server (NotFound): secrets "router-ca" not found
+[root@dcansible ~]# oc get secret router-ca
+NAME        TYPE                DATA   AGE
+router-ca   kubernetes.io/tls   2      6s
+[root@dcansible ~]#
+
+
+
+[root@dcansible ~]# oc get po
+NAME                                READY   STATUS    RESTARTS   AGE
+ingress-operator-765fd96c4d-79t47   2/2     Running   0          59s
+[root@dcansible ~]#
+[root@dcansible ~]#
+
+
+[root@dcansible ~]# oc get secret router-ca
+NAME        TYPE                DATA   AGE
+router-ca   kubernetes.io/tls   2      38s
+[root@dcansible ~]#
+
+
+[root@dcansible ~]# oc project openshift-ingress
+Now using project "openshift-ingress" on server "https://api.dcocp.mcxcdp.com:6443".
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]#
+
+[root@dcansible ~]# oc get po
+NAME                             READY   STATUS    RESTARTS   AGE
+router-default-ffb7c94d8-jc7hf   1/1     Running   0          54d
+router-default-ffb7c94d8-mj6gk   1/1     Running   0          41d
+[root@dcansible ~]#
+
+
+[root@dcansible ~]# oc get secret
+NAME                           TYPE                                  DATA   AGE
+builder-dockercfg-wm5zp        kubernetes.io/dockercfg               1      3y343d
+builder-token-j99vt            kubernetes.io/service-account-token   4      3y343d
+builder-token-kz2n4            kubernetes.io/service-account-token   4      3y343d
+default-dockercfg-fjtwr        kubernetes.io/dockercfg               1      3y343d
+default-token-8vcxk            kubernetes.io/service-account-token   4      3y343d
+default-token-f9x7m            kubernetes.io/service-account-token   4      3y343d
+deployer-dockercfg-f48x4       kubernetes.io/dockercfg               1      3y343d
+deployer-token-q5sgw           kubernetes.io/service-account-token   4      3y343d
+deployer-token-wtdk4           kubernetes.io/service-account-token   4      3y343d
+router-certs-default           kubernetes.io/tls                     2      727d
+router-dockercfg-km2nk         kubernetes.io/dockercfg               1      3y343d
+router-metrics-certs-default   kubernetes.io/tls                     2      3y343d
+router-stats-default           Opaque                                2      3y343d
+router-token-ljhmf             kubernetes.io/service-account-token   4      3y343d
+router-token-lsjzj             kubernetes.io/service-account-token   4      3y343d
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]# oc get secret router-certs-default -o yaml > router-certs-default.yaml
+[root@dcansible ~]#
+[root@dcansible ~]#
+
+
+
+
+
+[root@dcansible ~]# oc delete secret router-certs-default
+secret "router-certs-default" deleted
+[root@dcansible ~]#
+[root@dcansible ~]#
+
+[root@dcansible ~]# oc get secret
+NAME                           TYPE                                  DATA   AGE
+builder-dockercfg-wm5zp        kubernetes.io/dockercfg               1      3y343d
+builder-token-j99vt            kubernetes.io/service-account-token   4      3y343d
+builder-token-kz2n4            kubernetes.io/service-account-token   4      3y343d
+default-dockercfg-fjtwr        kubernetes.io/dockercfg               1      3y343d
+default-token-8vcxk            kubernetes.io/service-account-token   4      3y343d
+default-token-f9x7m            kubernetes.io/service-account-token   4      3y343d
+deployer-dockercfg-f48x4       kubernetes.io/dockercfg               1      3y343d
+deployer-token-q5sgw           kubernetes.io/service-account-token   4      3y343d
+deployer-token-wtdk4           kubernetes.io/service-account-token   4      3y343d
+router-dockercfg-km2nk         kubernetes.io/dockercfg               1      3y343d
+router-metrics-certs-default   kubernetes.io/tls                     2      3y343d
+router-stats-default           Opaque                                2      3y343d
+router-token-ljhmf             kubernetes.io/service-account-token   4      3y343d
+router-token-lsjzj             kubernetes.io/service-account-token   4      3y343d
+
+
+[root@dcansible ~]# oc get deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+router-default   2/2     2            2           3y343d
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]#
+[root@dcansible ~]# oc rollout restart deployment/router-default
+deployment.apps/router-default restarted
+[root@dcansible ~]#
+

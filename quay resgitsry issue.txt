@@ -1,0 +1,259 @@
+[root@islregistry latest-quay]#
+
+   "+------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+--------+",
+        "| Redis                  | Could not connect to Redis with values provided in BUILDLOGS_REDIS. Error: WRONGPASS invalid username-password pair or user is disabled.   | 🔴     |",
+        "+                        +--------------------------------------------------------------------------------------------------------------------------------------------+--------+",
+        "|                        | Could not connect to Redis with values provided in USER_EVENTS_REDIS. Error: WRONGPASS invalid username-password pair or user is disabled. | 🔴     |",
+        "+------------------------+--------------------------------------------------------------------------------------------------------------------------------------------+--------+",
+
+[root@islregistry latest-quay]# podman secret ls
+ID                         NAME        DRIVER      CREATED      UPDATED
+2a52f3e709362c235fb00ca04  pgdb_pass   file        3 hours ago  3 hours ago
+b905dfe797bcbf7519fb1947d  redis_pass  file        3 hours ago  3 hours ago
+[root@islregistry latest-quay]# podman secret ls redis_pass
+Error: `podman secret ls` takes no arguments
+[root@islregistry latest-quay]# podman secret rm redis_pass
+b905dfe797bcbf7519fb1947d
+[root@islregistry latest-quay]#
+[root@islregistry latest-quay]# ls -lrt
+total 3837752
+-rwxr-xr-x 1 root root    9808856 Apr 14 22:44 mirror-registry
+-rw-r--r-- 1 root root 1144391680 Apr 14 22:45 quay.tar
+-rw-r--r-- 1 root root  265574400 Apr 14 22:45 redis.tar
+-rw-r--r-- 1 root root  116848640 Apr 14 22:46 sqlite3.tar
+-rw-r--r-- 1 root root   29306880 Apr 14 22:46 pause.tar
+-rw-r--r-- 1 root root  318115840 Apr 14 22:48 execution-environment.tar
+-rw-r--r-- 1 root root 1439283200 Apr 14 22:48 image-archive.tar
+-rw-r--r-- 1 root root  606517914 Apr 28 19:58 mirror-registry-amd64.tar.gz
+[root@islregistry latest-quay]#
+[root@islregistry latest-quay]#  ./mirror-registry install --quayHostname islregistry.islocp.mcxcdp.com --initPassword Mcx@1234 --quayRoot /ocpregistry/
+
+   __   __
+  /  \ /  \     ______   _    _     __   __   __
+ / /\ / /\ \   /  __  \ | |  | |   /  \  \ \ / /
+/ /  / /  \ \  | |  | | | |  | |  / /\ \  \   /
+\ \  \ \  / /  | |__| | | |__| | / ____ \  | |
+ \ \/ \ \/ /   \_  ___/  \____/ /_/    \_\ |_|
+  \__/ \__/      \ \__
+                  \___\ by Red Hat
+ Build, Store, and Distribute your Containers
+
+INFO[2025-05-25 00:02:54] Install has begun
+INFO[2025-05-25 00:02:54] Found execution environment at /latest-quay/execution-environment.tar
+INFO[2025-05-25 00:02:54] Loading execution environment from execution-environment.tar
+INFO[2025-05-25 00:02:56] Detected an installation to localhost
+INFO[2025-05-25 00:02:56] Found SSH key at /root/.ssh/quay_installer
+INFO[2025-05-25 00:02:56] Attempting to set SELinux rules on /root/.ssh/quay_installer
+WARN[2025-05-25 00:02:56] Could not set SELinux rule. If your system does not have SELinux enabled, you may ignore this.
+INFO[2025-05-25 00:02:56] Found image archive at /latest-quay/image-archive.tar
+INFO[2025-05-25 00:02:56] Detected an installation to localhost
+INFO[2025-05-25 00:02:56] Unpacking image archive from /latest-quay/image-archive.tar
+INFO[2025-05-25 00:02:58] Loading pause image archive from pause.tar
+INFO[2025-05-25 00:02:58] Loading redis image archive from redis.tar
+INFO[2025-05-25 00:03:00] Loading Quay image archive from quay.tar
+INFO[2025-05-25 00:03:10] Attempting to set SELinux rules on image archive
+WARN[2025-05-25 00:03:10] Could not set SELinux rule. If your system does not have SELinux enabled, you may ignore this.
+INFO[2025-05-25 00:03:10] Running install playbook. This may take some time. To see playbook output run the installer with -v (verbose) flag.
+INFO[2025-05-25 00:03:10] Detected an installation to localhost
+
+PLAY [Install Mirror Appliance] ****************************************************************************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Expand variables] *****************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/expand-vars.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Expand quay_root] *****************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Expand quay_storage] **************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Expand sqlite_storage] ************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Set expanded variables] ***********************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create secret vars] ***************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/secret-vars.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Generate secrets for Quay config.yaml] ********************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Install Dependencies] *************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/install-deps.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Create user service directory] ****************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Set SELinux Rules] ****************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/set-selinux-rules.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Set container_manage_cgroup flag on and keep it persistent across reboots] ********************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Autodetect Image Archive] *********************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/autodetect-image-archive.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Checking for Image Archive] *******************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com -> localhost]
+
+TASK [mirror_appliance : Create install directory for image-archive.tar dest] ******************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Copy Images if /runner/image-archive.tar exists] **********************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Unpack Images if /runner/image-archive.tar exists] ********************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Loading Pause if pause.tar exists] ************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Loading Redis if redis.tar exists] ************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Loading Quay if quay.tar exists] **************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Install Quay Pod Service] *********************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/install-pod-service.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Copy Quay Pod systemd service file] ***********************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Check if pod pause image is loaded] ***********************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Pull Infra image] *****************************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Start Quay Pod service] ***********************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Install Redis Service] ************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/install-redis-service.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Copy Redis systemd service file] **************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Check if Redis image is loaded] ***************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Pull Redis image] *****************************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create Redis Password Secret] *****************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Start Redis service] **************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Install Quay Service] *************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/install-quay-service.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Create necessary directory for Quay local storage] ********************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Set permissions on local storage directory] ***************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create necessary directory for sqlite storage] ************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Set permissions on sqlite storage directory] **************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create necessary directory for Quay config bundle] ********************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Copy Quay config.yaml file] *******************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Check if SSL Cert exists] *********************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com -> localhost]
+
+TASK [mirror_appliance : Check if SSL Key exists] **********************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com -> localhost]
+
+TASK [mirror_appliance : Create necessary directory for Quay rootCA files] *********************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create OpenSSL Config] ************************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create root CA key] ***************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create root CA pem] ***************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create ssl key] *******************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create CSR] ***********************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create self-signed cert] **********************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create chain cert] ****************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Replace ssl cert with chain cert] *************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Copy SSL certificate] *************************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Copy SSL key] *********************************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Set permissions for key] **********************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Set permissions for cert] *********************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Copy Quay systemd service file] ***************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Check if Quay image is loaded] ****************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Pull Quay image] ******************************************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create Quay Storage named volume] *************************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create Sqlite Storage named volume] ***********************************************************************************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Start Quay service] ***************************************************************************************************************************
+changed: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Wait for Quay] ********************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/wait-for-quay.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Waiting up to 3 minutes for Quay to become alive at https://islregistry.islocp.mcxcdp.com:8443/health/instance] *******************************
+FAILED - RETRYING: [root@islregistry.islocp.mcxcdp.com]: Waiting up to 3 minutes for Quay to become alive at https://islregistry.islocp.mcxcdp.com:8443/health/instance (10 retries left).
+FAILED - RETRYING: [root@islregistry.islocp.mcxcdp.com]: Waiting up to 3 minutes for Quay to become alive at https://islregistry.islocp.mcxcdp.com:8443/health/instance (9 retries left).
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Create init user] *****************************************************************************************************************************
+included: /runner/project/roles/mirror_appliance/tasks/create-init-user.yaml for root@islregistry.islocp.mcxcdp.com
+
+TASK [mirror_appliance : Creating init user at endpoint https://islregistry.islocp.mcxcdp.com:8443/api/v1/user/initialize] *********************************************
+ok: [root@islregistry.islocp.mcxcdp.com]
+
+TASK [mirror_appliance : Enable lingering for systemd user processes] **************************************************************************************************
+skipping: [root@islregistry.islocp.mcxcdp.com]
+
+PLAY RECAP *************************************************************************************************************************************************************
+root@islregistry.islocp.mcxcdp.com : ok=48   changed=21   unreachable=0    failed=0    skipped=16   rescued=0    ignored=0
+
+INFO[2025-05-25 00:04:49] Quay installed successfully, config data is stored in /ocpregistry/
+INFO[2025-05-25 00:04:49] Quay is available at https://islregistry.islocp.mcxcdp.com:8443 with credentials (init, Mcx@1234)

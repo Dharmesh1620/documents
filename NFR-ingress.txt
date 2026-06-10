@@ -1,0 +1,182 @@
+
+$ oc get ingresscontroller.operator default -n openshift-ingress-operator -o yaml |grep defaultCertificate
+
+$ oc get secret router-certs-default -o yaml -n openshift-ingress | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+
+$ oc get secret router-ca -oyaml -n openshift-ingress-operator | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+
+-----------------------------------------------------------------------------------------------------------------------
+1. To renew the ingress CA:
+
+$ oc project openshift-ingress-operator
+$ oc get secret router-ca -oyaml > router-ca.yaml
+$ oc delete secret router-ca
+$ oc delete pod --all
+$ oc get secret router-ca
+$ oc get po
+
+2. To re-create the wild-card ingress certificate using the new ingress CA:
+
+$ oc project openshift-ingress
+$ oc get secret router-certs-default -o yaml > router-certs-default.yaml
+$ oc delete secret router-certs-default
+$ oc delete pod --all
+$ oc get secret router-certs-default
+$ oc get po
+
+Note: If the certificate is not expired yet, to prevent service outage, run the following
+command instead of oc delete pod --all in step 2.
+
+$ oc rollout restart deployment/router-default
+-----------------------------------------------------------------------------------------------------------------------
+3. After the renewal of default ingress certificates, users may face x509: Certificate
+signed by unknown authority error while performing $ oc login from the bastion
+host, in that case, users need to copy the router-ca and add it to the bastion host's
+trust store.
+
+$ oc -n openshift-ingress-operator get secret router-ca -o jsonpath="{.data.tls\.crt }" | base64 -d -i > ingress-ca.crt
+ $ cp /root/ingress-ca.crt /etc/pki/ca-trust/source/anchors/
+ $ update-ca-trust 
+-----------------------------------------------------------------------------------------------------------------------
+
+[mcx-infra@ansible ~]$  oc get secret router-certs-default -o yaml -n openshift-ingress | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=May 16 09:34:39 2024 GMT
+notAfter=May 16 09:34:40 2026 GMT
+issuer=CN = ingress-operator@1715852080
+subject=CN = *.apps.nfrocp.mcxnfr.com
+[mcx-infra@ansible ~]$
+[mcx-infra@ansible ~]$ oc get secret router-ca -oyaml -n openshift-ingress-operator | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=May 16 09:34:39 2024 GMT
+notAfter=May 16 09:34:40 2026 GMT
+issuer=CN = ingress-operator@1715852080
+subject=CN = ingress-operator@1715852080
+[mcx-infra@ansible ~]$
+[mcx-infra@ansible ~]$
+-----------------------------------------------------------------------------------------------------------------------
+[mcx-infra@ansible ~]$ oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   False       False         True       39h      OAuthServerRouteEndpointAccessibleControllerAvailable: Get "https://oauth-openshift.apps.nfrocp.mcxnfr.com/healthz": tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-05-18T01:30:00Z is after 2026-05-16T09:34:40Z
+baremetal                                  4.18.30   True        False         False      3y341d
+cloud-controller-manager                   4.18.30   True        False         False      3y341d
+cloud-credential                           4.18.30   True        False         False      3y341d
+cluster-autoscaler                         4.18.30   True        False         False      3y341d
+config-operator                            4.18.30   True        False         False      3y341d
+console                                    4.18.30   False       False         True       39h      RouteHealthAvailable: failed to GET route (https://console-openshift-console.apps.nfrocp.mcxnfr.com): Get "https://console-openshift-console.apps.nfrocp.mcxnfr.com": tls: failed to verify certificate: x509: certificate has expired or is not yet valid: current time 2026-05-18T01:29:59Z is after 2026-05-16T09:34:40Z
+control-plane-machine-set                  4.18.30   True        False         False      2y310d
+-----------------------------------------------------------------------------------------------------------------------
+
+
+[mcx-infra@ansible ~]$ oc project openshift-ingress-operator
+Now using project "openshift-ingress-operator" on server "https://api.nfrocp.mcxnfr.com:6443".
+
+[mcx-infra@ansible ~]$ oc get secret router-ca -oyaml > router-ca.yaml
+
+[mcx-infra@ansible ~]$ cat router-ca.yaml
+apiVersion: v1
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURERENDQWZTZ0F3SUJBZ0lCQVRBTkJna3Foa2lHOXcwQkFRc0ZBREFtTVNRd0lnWURWUVFEREJ0cGJtZHkKWlhOekxXOXdaWEpoZEc5eVFERTNNVFU0TlRJd09EQXdIaGNOTWpRd05URTJNRGt6TkRNNVdoY05Nall3TlRFMgpNRGt6TkRRd1dqQW1NU1F3SWdZRFZRUUREQnRwYm1keVpYTnpMVzl3WlhKaGRHOXlRREUzTVRVNE5USXdPREF3CmdnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURxRHNBNFl2OGticWpWZTFwdXJ4czYKNDJFNTBWOGZLdjUydm1kSlJFNVlvdkxEV3R5UXlGV04wVHhqZ09MZlIzZGJBVVJ5M3BrUHFBQzNFdk1YeGZScgpKQjNnVkRsM0RvUUgzZVRYMUNOa2lnbkFyM0tOYWIrRkU4TmxOQTVNc2h6M1RMZWNYZkIxd0lMNFI0NUlKWXMrCnN4SHdEWHY5YU8zM2hGcSs0YUt6SmcyY1FtcUlrZnVIeUdvYkx6L0xWaXYxdm1OVFZDaFJvd0wrWERXZlphZEcKNTg2enFFWjlmWXdLMUc1SnJBVEtYNkNndVg2YzFOZ2VqTlpvNG9ham0renJtMG1pR05HRE9PbndVVzU5cXZlQwphSlBwZVB1MTRuZjlkSjBwZC9DbXZwWUFBUUpWSldtSDg4YnE3VEdRb2dQaFBnOURKKzNrbllFOWJLbk1kU3VoCkFnTUJBQUdqUlRCRE1BNEdBMVVkRHdFQi93UUVBd0lDcERBU0JnTlZIUk1CQWY4RUNEQUdBUUgvQWdFQU1CMEcKQTFVZERnUVdCQlFSdFdMaG95bXQyR1JBaDY1M3pBdTVlaGJycWpBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQQpPaDh4cnRleUY3eXpzazRlRkUrb1FEb3R0akZDdmdJa2JhbU42S3p6dnQyWlNxQzRnaU12MFhWQllCdTZYQmowCnpFM1BxUDhxUHJqVUxRMCt1QlpacVhEdEQ0b2FDeW53cmpVYmpXYU1RT3pRc1d2WEJNbkVxbVBuQm5kaHJqeHYKUUk3a0dPZmpWYTZnU01wY1k3NlhmQXBJcER3QzhUOGJGVmwxbkIyT2Nna2VmRHZwQnFwbWpUbWlkQUlDS2lIVAp2OTREWU16bTY4bDdEOUVwekRCYStBUjc3ZVF6UjcvWFN1UHdUYWtyL0dXSndFZnVuVTNwY2RJMjRHSWtKT3NsCmxUZHdSREhyM0t6S3hPcHVUSG1BUnAwWFhDMUxXb3hoWGhCZWxjTW1oTkRuTGo5MFdNbGkzak1UdEh5WTNvT1QKSUVuam9NTW1vYXkwZDdydlp3bEpFZz09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFb3dJQkFBS0NBUUVBNmc3QU9HTC9KRzZvMVh0YWJxOGJPdU5oT2RGZkh5citkcjVuU1VST1dLTHl3MXJjCmtNaFZqZEU4WTREaTMwZDNXd0ZFY3Q2WkQ2Z0F0eEx6RjhYMGF5UWQ0RlE1ZHc2RUI5M2sxOVFqWklvSndLOXkKaldtL2hSUERaVFFPVExJYzkweTNuRjN3ZGNDQytFZU9TQ1dMUHJNUjhBMTcvV2p0OTRSYXZ1R2lzeVlObkVKcQppSkg3aDhocUd5OC95MVlyOWI1alUxUW9VYU1DL2x3MW4yV25SdWZPczZoR2ZYMk1DdFJ1U2F3RXlsK2dvTGwrCm5OVFlIb3pXYU9LR281dnM2NXRKb2hqUmd6anA4RkZ1ZmFyM2dtaVQ2WGo3dGVKMy9YU2RLWGZ3cHI2V0FBRUMKVlNWcGgvUEc2dTB4a0tJRDRUNFBReWZ0NUoyQlBXeXB6SFVyb1FJREFRQUJBb0lCQUdQS29qM29SMndiR2pUYgpBUFdNQndvV2hBK0lxd3U0NHdGeHNNdldLYWswNEZoV1Z4QUx1aDViQldwUE8ydURKdXBRSWdUdnowYVRsS3A1Cms5ZWcrTkx0ZFNkK0FYbzNZQ2VTZmMxZmp5K0FneVA2S2RjTkxURHAramNkK0xMT2hmY1NhSDVzdHVjZGl6bWMKR0plK0doNURidlJ3YTFyaDhBUEdGSUtwNVJxSDRDWE5TZ25TQko3S0JjQW1qaVZXdXlvK1lYVzE5MFIxR2hrOQpsM3RDOWdTVmFhdzNXSDczL3FIalhTOFllU0JyVEdkWkVTdDNGYThEWXU2NFdMZDRoa1BwUzBmM0VTcDM4d1NTCjMrUDVabW1jZncvbXNZYm9YcHludVk3bjFCYXc3ejUxL3NTL2xoMm9TYXRaR1NlQkpxTHY5L0ZycnRJUG12azAKdFdqTHdJRUNnWUVBOEhUc1o4QU9odk9XemFTWWhxeUgramViRFh3UlFuV21jZTZGcnB2ZWQzWDkvK051cXNFWgpEQ2lYeWNZMWJBMjRjMGdLSmJERnVIN3JrZGo1R3k0OU9ZSWhoRzB4bWU4WlVRckZtZkhUdEZTMjlCbHdDeHA5Cnh3a29mR3NBQWpidjZjb0ozTGxnQWh6b1M3SXI3TEVlZUp2YnZJTkRSWEk0Z2FPMGtYaGRIdGtDZ1lFQStTL3YKV0VWMlM0SVZpTXpqOUdYOElJdlRUTnlHaFljbEJTMERHaTZDNTloSTNtUlRjQzE3VmFGanN1bG1weXIxSjdjVApOT1NVcCtvRHBlb3krZVBackdQYXRiK09JcWhBUElXeU1oNFIvSG44TzJuaCtIMWwveUhLdmhWbXp0ZUw2NCt2CllWR0o1aXQrb2ltdmxRUHJrUE5YN1BlWnY2V2ZwSjJ5d2RobUJna0NnWUVBeEtiN1NJYWIydWFRcUxJNlE3b0sKb3lxaTFrNW5WekVjNVFTcnMvZXA0NDFPSTk1Ky9ZdGF6c1RNRHFyWnVmc21wTEdBQ3Y4ZFZSd0gwSW5nZ01nNgpMalFzOFQ3VVdBNWhhQlFsTXhmQmlqUFdSS0FoTUJPRVZpazVRVGZKRkFhV0ExL0czUXVHWjNQNHp4OXlLT3RaCi9rMkpVZzBRRVZXdXZPZURuNDBPcTFFQ2dZQldxdzlwK2k3Y3NFL2hGcklxTE5aMlUydVlqaExUbWwrTDMwMzIKNnpwb2ZOZExVa1dhL0phcS84ajNUeXArOWZmeWFrQnA0eDY1RURGWW9ZNDlUN3hEc3k4OGkzVmFKSDdERGhVZQpUVXNnTHlWRlhOeFZXdmdBdHJZWFNzWkpKcnJwb1QzMGNUR3ZObTJDNVZER1dXaXpMNC9qUVhMZUx6TEpSSGdKCjU4UUVVUUtCZ0Y4UmdEMmVWL3lqOHhPZWIxblU1VjRwa3R3NFhMM2dLcHNYZFkwb3BBRjN1eWtBQ3liOGRzeVIKUHBZYXpUczdNdXdnT2dnK2Y5My81NWZaUUg4bENEVmczS2hQelA3SjhydVJJbHdtVm1SOUU0bENUQVZjdFNwdQpmbHVyMFVYeG5rZzBQdzBqcTc4NzB4bzZxOW1WNkltaWlQQzRhRVhHMzFmNDgxVUMvRGpSCi0tLS0tRU5EIFJTQSBQUklWQVRFIEtFWS0tLS0tCg==
+kind: Secret
+metadata:
+  creationTimestamp: "2024-05-16T09:34:40Z"
+  name: router-ca
+  namespace: openshift-ingress-operator
+  resourceVersion: "1201735879"
+  uid: 5bbff77a-cc11-43c6-b2c9-8c8c9baedf69
+type: kubernetes.io/tls
+[mcx-infra@ansible ~]$ ip r l
+default via 192.168.80.1 dev ens192 proto static metric 100
+192.168.80.0/24 dev ens192 proto kernel scope link src 192.168.80.116 metric 100
+
+[mcx-infra@ansible ~]$ oc delete secret router-ca
+secret "router-ca" deleted
+[mcx-infra@ansible ~]$ oc project
+Using project "openshift-ingress-operator" on server "https://api.nfrocp.mcxnfr.com:6443".
+
+[mcx-infra@ansible ~]$ oc delete pod --all
+pod "ingress-operator-765fd96c4d-flj9b" deleted
+
+[mcx-infra@ansible ~]$ oc get secret router-ca
+NAME        TYPE                DATA   AGE
+router-ca   kubernetes.io/tls   2      7s
+
+[mcx-infra@ansible ~]$ oc get po
+NAME                                READY   STATUS    RESTARTS   AGE
+ingress-operator-765fd96c4d-zldgg   2/2     Running   0          18s
+
+
+[mcx-infra@ansible ~]$ oc project openshift-ingress
+Now using project "openshift-ingress" on server "https://api.nfrocp.mcxnfr.com:6443".
+
+
+[mcx-infra@ansible ~]$ oc get secret router-certs-default -o yaml > router-certs-default.yaml
+
+
+[mcx-infra@ansible ~]$ cat router-certs-default.yaml
+apiVersion: v1
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURaekNDQWsrZ0F3SUJBZ0lJQTVJWGE2b2M4ODh3RFFZSktvWklodmNOQVFFTEJRQXdKakVrTUNJR0ExVUUKQXd3YmFXNW5jbVZ6Y3kxdmNHVnlZWFJ2Y2tBeE56RTFPRFV5TURnd01CNFhEVEkwTURVeE5qQTVNelF6T1ZvWApEVEkyTURVeE5qQTVNelEwTUZvd0l6RWhNQjhHQTFVRUF3d1lLaTVoY0hCekxtNW1jbTlqY0M1dFkzaHVabkl1ClkyOXRNSUlCSWpBTkJna3Foa2lHOXcwQkFRRUZBQU9DQVE4QU1JSUJDZ0tDQVFFQTB4eDl6ZzZnTkRaUkd1cGcKYlpIb3VTUUtBcTh6ZzNNVEYxb1JBcmNIcytqaUlXaDlJc0tTdlVwSEcrUkNTdVJNeHR4ZHo1MFVaWDNZMjREUApsZUlzekhGU3drb3UweUFWSkZtc2kya0RqR3JaWjhwQ2c4cTNIbHFlcWorR0FlTVFvMDVmcy9IU01JMjI3RnZPCnV2NFBxMEx5Tng3b244cGRsWTJYOEdZa2dNckplSjVGQUovMDloRzdRenRZNDE5ZUxvekxNZXBHcDg4TEdwNDQKUzFTM3dZcHV4K1FlWURTdElLTFo0dmVpZTFYSmdMVzBOZGxVSG0vS2dYU2Y2TXFGQU8vUHBaRHhaZHI0WitFcgpwUXpya3VpRXhERWR5bjEyUXV4S0VreXN1MjdJZW1rdVo3RkpweVVBKzVGeC8zdlRXUEhzRjFVZmI5YSszRGRBCkEybEZNd0lEQVFBQm80R2JNSUdZTUE0R0ExVWREd0VCL3dRRUF3SUZvREFUQmdOVkhTVUVEREFLQmdnckJnRUYKQlFjREFUQU1CZ05WSFJNQkFmOEVBakFBTUIwR0ExVWREZ1FXQkJTKzE4Vmh6akVmWFMrSjRnUnhSdVQvQXBqbgp1REFmQmdOVkhTTUVHREFXZ0JRUnRXTGhveW10MkdSQWg2NTN6QXU1ZWhicnFqQWpCZ05WSFJFRUhEQWFnaGdxCkxtRndjSE11Ym1aeWIyTndMbTFqZUc1bWNpNWpiMjB3RFFZSktvWklodmNOQVFFTEJRQURnZ0VCQUtHVUlmblYKd2dyTFlST1cxdnU5VFBBSEpxZVIraXBOa0RPaC9wbENqS3d2a0RPc09Mc1dBVG9Sbml4TjhWRklicUI5U29YMgpyWTB1OWc2RFNrK0xSanFCbUQ4bmk4QlVmd2ExRmszcTdrMmROWDl6KzRjdDRaZGNqSlBxcWZVN1FuUmRxSlhpCnBOVVQ0QW0wVUFSMmFqbENRcFgvRmdzVWszKzdCeUZ6Q0hiVXc2MEtTOGFhYXdBUkN2T3IrU3g3bW1xUUgyMlAKckpZdTlZOUtDZnNnRGRCWUcxWEdJTC9QelBPRTRYN29xSXBjUmlwRW1LR2ZwNGFmY3ZNQjZxd3prYzRlY3ZGWApzZUhJRUN1dC9VMnFIZ0Qydi9mVzJqcVpueXpBeHo2N01FT1FtdkJrQWhPWjRQbmsxV1QyQ3NDMUdtcTJDWDdjCm9nT3NPUXhZa1dTOHhUZz0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQotLS0tLUJFR0lOIENFUlRJRklDQVRFLS0tLS0KTUlJREREQ0NBZlNnQXdJQkFnSUJBVEFOQmdrcWhraUc5dzBCQVFzRkFEQW1NU1F3SWdZRFZRUUREQnRwYm1keQpaWE56TFc5d1pYSmhkRzl5UURFM01UVTROVEl3T0RBd0hoY05NalF3TlRFMk1Ea3pORE01V2hjTk1qWXdOVEUyCk1Ea3pORFF3V2pBbU1TUXdJZ1lEVlFRRERCdHBibWR5WlhOekxXOXdaWEpoZEc5eVFERTNNVFU0TlRJd09EQXcKZ2dFaU1BMEdDU3FHU0liM0RRRUJBUVVBQTRJQkR3QXdnZ0VLQW9JQkFRRHFEc0E0WXY4a2JxalZlMXB1cnhzNgo0MkU1MFY4Zkt2NTJ2bWRKUkU1WW92TERXdHlReUZXTjBUeGpnT0xmUjNkYkFVUnkzcGtQcUFDM0V2TVh4ZlJyCkpCM2dWRGwzRG9RSDNlVFgxQ05raWduQXIzS05hYitGRThObE5BNU1zaHozVExlY1hmQjF3SUw0UjQ1SUpZcysKc3hId0RYdjlhTzMzaEZxKzRhS3pKZzJjUW1xSWtmdUh5R29iTHovTFZpdjF2bU5UVkNoUm93TCtYRFdmWmFkRwo1ODZ6cUVaOWZZd0sxRzVKckFUS1g2Q2d1WDZjMU5nZWpOWm80b2FqbSt6cm0wbWlHTkdET09ud1VXNTlxdmVDCmFKUHBlUHUxNG5mOWRKMHBkL0NtdnBZQUFRSlZKV21IODhicTdUR1FvZ1BoUGc5REorM2tuWUU5YktuTWRTdWgKQWdNQkFBR2pSVEJETUE0R0ExVWREd0VCL3dRRUF3SUNwREFTQmdOVkhSTUJBZjhFQ0RBR0FRSC9BZ0VBTUIwRwpBMVVkRGdRV0JCUVJ0V0xob3ltdDJHUkFoNjUzekF1NWVoYnJxakFOQmdrcWhraUc5dzBCQVFzRkFBT0NBUUVBCk9oOHhydGV5Rjd5enNrNGVGRStvUURvdHRqRkN2Z0lrYmFtTjZLenp2dDJaU3FDNGdpTXYwWFZCWUJ1NlhCajAKekUzUHFQOHFQcmpVTFEwK3VCWlpxWER0RDRvYUN5bndyalVialdhTVFPelFzV3ZYQk1uRXFtUG5CbmRocmp4dgpRSTdrR09malZhNmdTTXBjWTc2WGZBcElwRHdDOFQ4YkZWbDFuQjJPY2drZWZEdnBCcXBtalRtaWRBSUNLaUhUCnY5NERZTXptNjhsN0Q5RXB6REJhK0FSNzdlUXpSNy9YU3VQd1Rha3IvR1dKd0VmdW5VM3BjZEkyNEdJa0pPc2wKbFRkd1JESHIzS3pLeE9wdVRIbUFScDBYWEMxTFdveGhYaEJlbGNNbWhORG5MajkwV01saTNqTVR0SHlZM29PVApJRW5qb01NbW9heTBkN3J2WndsSkVnPT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo=
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcEFJQkFBS0NBUUVBMHh4OXpnNmdORFpSR3VwZ2JaSG91U1FLQXE4emczTVRGMW9SQXJjSHMramlJV2g5CklzS1N2VXBIRytSQ1N1Uk14dHhkejUwVVpYM1kyNERQbGVJc3pIRlN3a291MHlBVkpGbXNpMmtEakdyWlo4cEMKZzhxM0hscWVxaitHQWVNUW8wNWZzL0hTTUkyMjdGdk91djRQcTBMeU54N29uOHBkbFkyWDhHWWtnTXJKZUo1RgpBSi8wOWhHN1F6dFk0MTllTG96TE1lcEdwODhMR3A0NFMxUzN3WXB1eCtRZVlEU3RJS0xaNHZlaWUxWEpnTFcwCk5kbFVIbS9LZ1hTZjZNcUZBTy9QcFpEeFpkcjRaK0VycFF6cmt1aUV4REVkeW4xMlF1eEtFa3lzdTI3SWVta3UKWjdGSnB5VUErNUZ4LzN2VFdQSHNGMVVmYjlhKzNEZEFBMmxGTXdJREFRQUJBb0lCQVFDT2U0Uk5Ob0hadTI4eQpBMDNocGNDMGRDWnRlV0lETGYrTW16VXY1K2hDL01MaVdXdGJzb2JuU3VLRGFLTjFlSEI1SnZJSjFiS1diVUdYCnBIQjJjSmhidzRCZnNVRzVMTVlZS28zUjZhYURkdm9VbXVZWm5RL0taTThCaUs0aFIrZEswUEsydUZkc2Zia2YKL1RhaDdpY1ZKN0hpa2ZIZkp1M1NxaVlLRW1aQXBXS0NhUXBEaVI2eWwveGh6KzNkcG5naElPUFVmak5ockNpbQpJZVBqTERxdmhML2VxSktZQ1hac21UeG5maVpobXBmY3QxY2VyTng5Z1dadEx2UFB4emxPYjFYV1BSK1V3WmN3Cnh3cC9SQUNyakY1RzZDeVRtMG5jQkY1YjVBUG1RcXlnaHJ6Z3BMQmQ3enU2c2s1L1V0cXNHR1NKM0R4OTJnaEoKZTdSZGNTdkJBb0dCQU5ndkpDdG5pWTRHTm03RlI1dmM0RWtvVkdJSmFORDE5dnJVUXhEOU9sTTk4RmhGVkVoRApnSXZqUXg1V2tCRkV2aTkrOERBOE14enhQbHh5NWNSNVRiV0NnenJxZzNZLzNTL29BYU11OGRhdS9ZSDhaVU5tCldDRyt3aU1oMFZaR2VyL01QSmtvRGdWeFpSdHZMK2NKRk40NWpScVpNNU1vNG5KengrdlZBTGJIQW9HQkFQbisKSzZOMDgvRGt0S1NqcWFoN1NpQlMrMmM2alN5NWZJTXVjeXdYVS9ValFJdHlpZjdDMndnbjJJYm1UcE9yTEZ2Mwpsd0c5dGxzN1IramJMY0h1U2c3WS9GNC9nT3hBYkRCaXptSHl6YzRaSXFlTVF3TTFBd2tZYm9hQStYYTNOL3pQCkIxTlJyNnRhcDNDZ1dTZkdrS25YdjNqL2NqYmlySmFucU0wZEd5STFBb0dBREwxS2JseGRtTWI0OGpJaDlDZGgKK0MydU8xQytvb0c4R2kvais5NVFUNU40MUZyUmlxaWZySjZwMStIVi80NkRmcDBHWG5GTnVjamxtZUVUZFM2SQp5OGR6SUVldGs0eFQ1bnpQaStRNlVDSmp3Z016bkhNdGdsK1JaU3lhLzNDTHp6MmozSXFsdU9Canl1Z1VkSkx1CmJlSUtWS1R1aXg5L3FLcjEvd25BVHdVQ2dZRUE3a3dwUHRPeDRKT3gyaXFrQTVVYWNMdUpKN3A1YmdPVnU5b2cKTVF3L25MR3d5Znd4ckdZRHNiK0J0LzE3TTJuOGkrSHowTllOS09QV1JSSUFpUmJqQTBvMUxvWHNGOGZGR1U1bQpHcG4vTWhGbHBqNmVka1VuRXBsMmFjSXhpY2RXbUNha2ZmaWtzbnRrbG9oUzFBYUVTVkgrRTVHMFJydEY5d24wCmJ5anFmMjBDZ1lCTHcra1E4N0dFZHMzMGRBeHVZc2krTG9TTE5pYUhGYjdrZG53WHVzZjQvZ09pNkx1WGp2REkKTitpcUxhWVZDQWt3cEt4eFkwOVVpSHFPbHk0QXV0MHdQSFhWaVZhQ2xVWTNhMHBISVIzK3RPd3ZXemQ0ZkY4NApPSEFHUUpuem1LSjZrRGtiM3VBREhwVEFvMTNGMFpxM3hMeG9HRGxzQkNtVUtlUHd2RGhKc1E9PQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+kind: Secret
+metadata:
+  creationTimestamp: "2024-05-16T09:34:40Z"
+  name: router-certs-default
+  namespace: openshift-ingress
+  ownerReferences:
+  - apiVersion: apps/v1
+    controller: true
+    kind: Deployment
+    name: router-default
+    uid: bf096c5c-9395-4809-b828-c526dcbcab7b
+  resourceVersion: "1201735893"
+  uid: 08b3cb4e-1d3c-4218-ad9e-6e7d12a1ed06
+type: kubernetes.io/tls
+
+
+[mcx-infra@ansible ~]$ oc delete secret router-certs-default
+secret "router-certs-default" deleted
+
+[mcx-infra@ansible ~]$ oc project
+Using project "openshift-ingress" on server "https://api.nfrocp.mcxnfr.com:6443".
+
+[mcx-infra@ansible ~]$ oc delete pod --all
+pod "router-default-647f6789f9-27f79" deleted
+pod "router-default-647f6789f9-tbhpv" deleted
+
+[mcx-infra@ansible ~]$ oc get secret router-certs-default
+NAME                   TYPE                DATA   AGE
+router-certs-default   kubernetes.io/tls   2      59s
+
+[mcx-infra@ansible ~]$ oc get po
+NAME                              READY   STATUS    RESTARTS   AGE
+router-default-647f6789f9-v4rms   1/1     Running   0          67s
+router-default-647f6789f9-v9szf   1/1     Running   0          67s
+
+[mcx-infra@ansible ~]$ oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   True        False         False      47s
+baremetal                                  4.18.30   True        False         False      3y341d
+cloud-controller-manager                   4.18.30   True        False         False      3y341d
+cloud-credential                           4.18.30   True        False         False      3y341d
+cluster-autoscaler                         4.18.30   True        False         False      3y341d
+config-operator                            4.18.30   True        False         False      3y341d
+console                                    4.18.30   True        False         False      98s
+control-plane-machine-set                  4.18.30   True        False         False      2y310d
+csi-snapshot-controller                    4.18.30   True        False         False      3y9d
+dns                                        4.18.30   True        False         False      235d
+etcd                                       4.18.30   True        False         False      3y341d
+image-registry                             4.18.30   True        False         False      52d
+ingress                                    4.18.30   True        False         False      70s
+insights                                   4.18.30   True        False         False      3y341d
+kube-apiserver                             4.18.30   True        False         False      3y341d
+kube-controller-manager                    4.18.30   True        True          False      3y341d   NodeInstallerProgressing: 3 nodes are at revision 49; 0 nodes have achieved new revision 50
+kube-scheduler                             4.18.30   True        True          False      3y341d   NodeInstallerProgressing: 3 nodes are at revision 33; 0 nodes have achieved new revision 34
+kube-storage-version-migrator              4.18.30   True        False         False      51d
+machine-api                                4.18.30   True        False         False      3y341d
+machine-approver                           4.18.30   True        False         False      3y341d
+[mcx-infra@ansible ~]$ oc get mcp
+NAME     CONFIG                                             UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
+master   rendered-master-07ae9cd31a8233fa4f7f227048bb83d4   True      False      False      3              3                   3                     0                      3y341d
+worker   rendered-worker-2534f93ed9382ec5a8794eefa288a855   False     True       False      16             13                  16                    0                      3y341d
+[mcx-infra@ansible ~]$
+

@@ -1,0 +1,24 @@
+
+https://192.168.197.57:9440/console/#login		-- Nutanix Login
+Username - jayesh
+
+
+
+islslb.islocp.mcxcdp.com.               IN      A       192.168.182.113
+islregistry.islocp.mcxcdp.com.          IN      A       192.168.182.119
+
+islbastion.islocp.mcxcdp.com.           IN      A       192.168.182.108 -- Bastion Node
+
+bootstrap.islocp.mcxcdp.com.            IN      A       192.168.182.122 -- Bootstrap node
+islmas11.islocp.mcxcdp.com.             IN      A       192.168.182.110 -- Master1
+islmas12.islocp.mcxcdp.com.             IN      A       192.168.182.111 -- Master2
+islmas13.islocp.mcxcdp.com.             IN      A       192.168.182.112 -- Master3
+
+
+
+
+islcns01.islocp.mcxcdp.com.             IN      A       192.168.182.96 ---- Worker Node
+islcerm1.islocp.mcxcdp.com.             IN      A       192.168.182.99 ---  Worker Node
+islcerm2.islocp.mcxcdp.com.             IN      A       192.168.182.98  --- Worker Node
+islocworker1.islocp.mcxcdp.com.         IN      A       192.168.182.91 ---- Worker Node
+islocworker2.islocp.mcxcdp.com.         IN      A       192.168.182.92 ---  Worker Node

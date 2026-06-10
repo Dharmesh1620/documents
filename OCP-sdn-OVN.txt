@@ -1,0 +1,246 @@
+  707  oc login https://api.nfrocp.mcxnfr.com:6443 -u ocadmin
+  708  oc get no
+  709  oc get mcp
+  710  ssh nfrrms11.nfrocp.mcxnfr.com
+  711  oc get pods -n openshift-ovn-kuberneties
+  712  oc get pods -n openshift-ovn-kubernetes
+  713  oc get network.config cluster -o yaml
+  714  oc get network.operator -o yaml
+  715  oc get no
+  716  ssh nfrkafka1.nfrocp.mcxnfr.com
+  717  ssh nfrrms11.nfrocp.mcxnfr.com
+  718  oc get no
+  719  oc get mcp
+  720  oc get co
+  721  ssh nfrrms11.nfrocp.mcxnfr.com
+  722  oc get no
+  723  oc project |grep -i mechin
+  724  oc projects |grep -i mechin
+  725  oc projects |grep -i machin
+  726  oc project openshift-machine-config-operator
+  727  oc get po
+  728  oc logs machine-config-controller-66d8965f9f-4n5df
+  729  oc get mcp
+  730  oc get mcp worker -o yaml
+  731  oc get mcp
+  732  oc get mc
+  733  oc get no
+  734  oc debug no nfrmas11.nfrocp.mcxnfr.com
+  735  oc debug no/nfrmas11.nfrocp.mcxnfr.com
+  736  oc get no
+  737  oc get po -o wide |grep -i nfrkafka1
+  738  oc logs -c machine-config-daemon-7nl68
+  739  oc logs -c machine-config-daemon machine-config-daemon-7nl68
+  740  oc get po
+  741  oc logs machine-config-controller-66d8965f9f-4n5df
+  742  oc get no
+  743  oc delete po prometheus-k8s-0 -n openshift-monitoring --force
+  744  oc logs machine-config-controller-66d8965f9f-4n5df
+  745  oc logs -c machine-config-daemon machine-config-daemon-7nl68
+  746  oc logs -fc machine-config-daemon machine-config-daemon-7nl68
+  747  oc get no
+  748  oc logs machine-config-controller-66d8965f9f-4n5df
+  749  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  750  oc get no
+  751  oc get po -o wide -A |grep -i nfrkafka1
+  752  oc get no
+  753  ssh nfrrms14.nfrocp.mcxnfr.com
+  754  oc get no
+  755  ssh nfrrms13.nfrocp.mcxnfr.com
+  756  oc get no
+  757  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  758  oc get no
+  759  oc get mcp
+  760  oc get network.config cluster -o yaml
+  761  oc get no
+  762  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  763  oc get no
+  764  ssh nfrkafka1.nfrocp.mcxnfr.com
+  765  oc get no
+  766  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  767  oc get no
+  768  ssh nfrrms13.nfrocp.mcxnfr.com
+  769  oc get no
+  770  ping nfrrms24.nfrocp.mcxnfr.com
+  771  ssh nfrkafka1.nfrocp.mcxnfr.com
+  772  oc get no
+  773  ssh nfrrms14.nfrocp.mcxnfr.com
+  774  oc get no
+  775  ping nfrrms12.nfrocp.mcxnfr.com
+  776  ssh nfrrms12.nfrocp.mcxnfr.com
+  777  oc get no
+  778  oc get mcp
+  779  oc get co
+  780  oc get no
+  781  ping nfrrms14.nfrocp.mcxnfr.com
+  782  ssh nfrrms14.nfrocp.mcxnfr.com
+  783  oc get no
+  784  oc get mcp
+  785  oc get co
+  786  watch -d oc get co
+  787  oc get network.config cluster -o yaml
+  788  watch -d oc get co
+  789  watch -d oc get mcp
+  790  watch -d oc get co
+  791  oc get network.config cluster -o yaml
+  792  oc get no
+  793  oc get mcp
+  794  oc get co
+  795  oc get po -n openshift-monitoring
+  796  oc delete po alertmanager-main-1 -n openshift-monitoring --force
+  797  oc get po -n openshift-monitoring
+  798  watch -d oc get po -n openshift-monitoring
+  799  oc get mcp
+  800  oc get np
+  801  oc get no
+  802  oc get co
+  803  oc get no
+  804  oc get pods -n unity
+  805  oc get pods -n CSM
+  806  oc get mcp
+  807  oc get no
+  808  oc projects |grep "*"
+  809  oc get po
+  810  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  811  oc delete pdb --all -n openshift-monitoring
+  812  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  813  oc delete pod prometheus-k8s-0 -n openshift-monitoring --force
+  814  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  815  oc delete pdb --all -n openshift-monitoring
+  816  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  817  oc delete pdb --all -n openshift-user-workload-monitoring
+  818  oc logs -f machine-config-controller-66d8965f9f-4n5df
+  819  oc get no
+  820  oc get mcp
+  821  oc debug no/nfrmas11.nfrocp.mcxnfr.com
+  822  oc get no
+  823  oc get mcp
+  824  ping nfrmas12.nfrocp.mcxnfr.com
+  825  ping nfrrms11.nfrocp.mcxnfr.com
+  826  ssh nfrrms11.nfrocp.mcxnfr.com
+  827  oc get no
+  828  oc get mcp
+  829  ssh nfrkafka1.nfrocp.mcxnfr.com
+  830  ssh nfrrms11.nfrocp.mcxnfr.com
+  831  oc get mcp
+  832  oc get no
+  833  ssh nfrrms11.nfrocp.mcxnfr.com
+  834  oc get no
+  835  watch -d oc get no
+  836  ping nfrrms13.nfrocp.mcxnfr.com
+  837  ssh
+  838  watch -d oc get no
+  839  watch -d oc get no && oc get mcp
+  840  watch -d "oc get no && oc get mcp"
+  841  oc get no
+  842  ssh nfrrms13.nfrocp.mcxnfr.com
+  843  oc get no
+  844  ssh nfrrms14.nfrocp.mcxnfr.com
+  845  oc get no
+  846  ssh nfrrms22.nfrocp.mcxnfr.com
+  847  ssh nfrrms14.nfrocp.mcxnfr.com
+  848  watch -d "oc get no && oc get mcp"
+  849  ssh nfrrms24.nfrocp.mcxnfr.com
+  850  watch -d "oc get no && oc get mcp"
+  851  ssh nfrrms12.nfrocp.mcxnfr.com
+  852  watch -d "oc get no && oc get mcp"
+  853  oc get po -n openshift-sdn
+  854  watch -d "oc get no && oc get mcp"
+  855  ssh nfrrms12.nfrocp.mcxnfr.com
+  856  watch -d "oc get no && oc get mcp"
+  857  oc get po -n openshift-sdn
+  858  oc get network.config cluster -o yaml
+  859  oc get po -n openshift-sdn
+  860  watch -d oc get po -n openshift-sdn
+  861  oc get no
+  862  oc get mcp
+  863  oc get co
+  864  oc get po -n openshift-monitoring
+  865  oc describe po alertmanager-main-0 -n openshift-monitoring
+  866  oc get csm
+  867  oc get csm -A
+  868  oc get po -n test-powermax
+  869  oc delete po --all -n test-powermax
+  870  oc get po -n test-powermax
+  871  watch -doc get po -n test-powermax
+  872  watch -d oc get po -n test-powermax
+  873  oc get co
+  874  oc get po -n openshift-monitoring
+  875  oc delete po -n openshift-monitoring --show-lables
+  876  oc delete po -n openshift-monitoring --show-labels
+  877  oc delete po -n openshift-monitoring --show-label
+  878  oc get po -n openshift-monitoring --show-labels
+  879  oc delete po --all -n openshift-monitoring -l app.kubernetes.io/component=exporter
+  880  oc delete po -n openshift-monitoring -l app.kubernetes.io/component=exporter
+  881  oc get po -n openshift-monitoring
+  882  oc get co
+  883  oc get pods -n openshift-ovn-kubernetes
+  884  watch -d oc get po -n openshift-sdn
+  885  oc get network.config cluster -o yaml
+  886  oc get network.operator -o yaml
+  887  oc get network.config cluster -o yaml
+  888  #oc annotate network.config cluster network.openshift.io/network-type-migration-
+  889  oc annotate network.config cluster network.openshift.io/network-type-migration-
+  890  oc get all -n openshift-sdn
+  891  oc delete project --help
+  892  oc delete project openshift-sdn
+  893  oc projects |grep sdn
+  894  oc projects |grep ovn
+  895  oc get po -n openshift-ovn-kubernetes
+  896  date
+  897  oc get po -n openshift-ovn-kubernetes
+  898  date
+  899  oc get po -n openshift-ovn-kubernetes
+  900  oc get network.config.openshift.io cluster -o jsonpath='{.status.networkType}'
+  901  oc get network.config cluster -o yaml
+  902  oc get no
+  903  oc get mcp
+  904  ssh nfrrms12.nfrocp.mcxnfr.com
+  905  oc get mcp
+  906  oc get no
+  907  oc get co
+  908  oc get network.config.openshift.io cluster -o jsonpath='{.status.networkType}'
+  909  date
+  910  oc get network.config.openshift.io cluster -o jsonpath='{.status.networkType}{"\n"}'
+  911  date
+  912  oc get network.config.openshift.io cluster -o jsonpath='{.status.networkType}{"\n"}'
+  913  oc get co
+  914  oc get no
+  915  oc get po -ALL |grep -i crash
+  916  oc get po -ALL |egrep -i "crash|fail|error"
+  917  top
+  918  oc get co
+  919  watch oc get co
+  920  history |grep -i exporter
+  921  oc delete po -n openshift-monitoring -l app.kubernetes.io/component=exporter
+  922  oc get po -n openshift-monitoring
+  923  watch -d oc get po -n openshift-monitoring
+  924  oc logs  node-exporter-5kv4n -n openshift-monitoring
+  925  oc describe po node-exporter-5kv4n -n openshift-monitoring
+  926  oc get events -n openshift-monitoring |grep -i node-exporter-5kv4n
+  927  oc logs  node-exporter-5kv4n -n openshift-monitoring
+  928  oc get po -o wide -n openshift-monitoring
+  929  ssh nfrrms22.nfrocp.mcxnfr.com
+  930  ssh nfrkafka1.nfrocp.mcxnfr.com.
+  931  ssh nfrkafka1.nfrocp.mcxnfr.com
+  932  oc get po -o wide -n openshift-monitoring |grep -i nfrkafka1
+  933  oc get po -o wide -n openshift-monitoring |grep -i node-exporter
+  934  oc get po -o wide -n openshift-monitoring |grep -i node-exporter |wc -l
+  935  ssh nfrkafka2.nfrocp.mcxnfr.com
+  936  oc get po -o wide -n openshift-monitoring |grep -i node-exporter |wc -l
+  937  oc get po -o wide -n openshift-monitoring |grep -i node-exporter
+  938  ssh nfrkafka3.nfrocp.mcxnfr.com
+  939  ssh nfrrms22.nfrocp.mcxnfr.com
+  940  oc get no
+  941  ssh nfrkafka1.nfrocp.mcxnfr.com
+  942  vi /tmp/nodes
+  943  cat /tmp/nodes |xargs -I {} ssh {} "hostname && systemctl status node_exporter.service"
+  944  vi /tmp/nodes
+  945  cat /tmp/nodes |xargs -I {} ssh {} "hostname && systemctl stop node_exporter.service"
+  946  oc delete po -n openshift-monitoring -l app.kubernetes.io/component=exporter
+  947  oc get po -n openshift-monitoring
+  948  watch -d oc get po -n openshift-monitoring
+  949  oc get no
+  950  oc get mcp
+  951  oc get co
+  952  watch -d oc get co

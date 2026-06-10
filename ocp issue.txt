@@ -1,0 +1,140 @@
+  oc get no
+  877  oc get no drrms11.drocp.mcxcdp.com --show-labels
+  878  oc projects |grep -i rms
+  879  oc describe ns bancs-hptm-rms-core
+  880  oc describe ns bancs-hptm-rms-other |grep -i rms-core-services
+  881  oc describe ns bancs-hptm-rms-other |grep -i region
+  882  oc describe ns bancs-hptm-rms-semi-core |grep -i region
+  883  oc describe ns bancs-rms-confluent
+  884  oc projects |grep -i cns
+  885  oc project bancs-hptm-rms-core
+  886  oc get deployment
+  887  oc get deployment -n bancs-hptm-rms-other
+  888  oc project bancs-hptm-rms-other
+  889  oc get po
+  890  oc get po -o wide
+  891  oc get project | grep cns
+  892  oc get pods -n bancs-hptm-cns-core -o wide
+  893  oc adm top node
+  894  oc get pods -n bancs-hptm-cns-core -o wide | grep -i kafka
+  895  oc get pods -n bancs-hptm-cns-core -o wide | grep -i kafka3 | wc -l
+  896  oc get pods -n bancs-hptm-cns-core -o wide | grep -i kafka1 | wc -l
+  897  oc get pods -n bancs-hptm-cns-core -o wide | grep -i kafka2 | wc -l
+  898  oc get pods -A -o wide | grep -i kafka2 | wc -l
+  899  oc get pods -A -o wide | grep -i kafka1 | wc -l
+  900  oc get pods -A -o wide | grep -i kafka3 | wc -l
+  901  oc adm top node
+  902  watch -d oc adm top node
+  903  oc get pods -n bancs-hptm-cns-core -o wide
+  904  watch -d oc adm top node
+  905  oc describe node -o wide
+  906  oc get pods -n bancs-hptm-cns-core -o wide
+  907  oc login -u ocadmin
+  908  oc get pods -n bancs-hptm-cns-core -o wide
+  909  oc describe node/drkafka3.drocp.mcxcdp.com -o wide
+  910  oc describe drkafka3.drocp.mcxcdp.com -o wide
+  911  oc describe drkafka3.drocp.mcxcdp.com
+  912  oc describe --help
+  913  oc describe nodes drkafka3.drocp.mcxcdp.com
+  914  oc describe nodes drkafka3.drocp.mcxcdp.com | grep -i quota
+  915  oc describe ns bancs-hptm-cns-core | grep -i quota
+  916  oc adm top node
+  917  oc get pods -n bancs-hptm-cns-core -o yaml
+  918  ssh 192.168.72.113
+  919  oc get no
+  920  nslookup 192.168.72.71
+  921  oc get pods -A -o wide |grep drrms16.drocp.mcxcdp.com
+  922  oc adm top no
+  923  pc get pods -A -o wide |grep -i mcx
+  924  oc get pods -A -o wide |grep -i mcx
+  925  oc projects |grep -i cns
+  926  oc describe ns/bancs-hptm-cns-core
+  927  oc get po --help |grep -i nota
+  928  oc get po --help |grep -i anota
+  929  oc get po --help
+  930  oc get po
+  931  oc describ po rms-zinc-tm-level-oi-monitoring-6448876c4c-tv2t5
+  932  oc describe po rms-zinc-tm-level-oi-monitoring-6448876c4c-tv2t5
+  933  kubectl get nodes
+  934  kubectl get pods -n kube-system |grep scheduler
+  935  kubectl get pods -n kube-system | grep scheduler
+  936  oc get ns
+  937  oc get po -n openshift-kube-scheduler
+  938  oc get logs openshift-kube-scheduler-drmas11.drocp.mcxcdp.com -n openshift-kube-scheduler
+  939  oc describe openshift-kube-scheduler-drmas11.drocp.mcxcdp.com -n openshift-kube-scheduler
+  940  oc get pods -A -n openshift-kube-scheduler
+  941  oc get pods  -n openshift-kube-scheduler
+  942  oc get ns
+  943  oc get pods  -n openshift-kube-scheduler-operator
+  944  oc get logsopenshift-kube-scheduler-operator-7dcc5589df-fqbst  -n openshift-kube-scheduler-operator
+  945  oc get no
+  946  oc describe node drkafka2.drocp.mcxcdp.com
+  947  journalctl -u kube-scheduler
+  948  journalctl -u -q kube-scheduler
+  949  oc adm top no
+  950  oc adm top po
+  951  oc adm top po --help
+  952  oc adm top po --sort-by=memory
+  953  oc adm top po --sort-by=memory -o wide
+  954  oc adm top po --sort-by=cpu
+  955  oc get no
+  956  ssh core@drkafka1.drocp.mcxcdp.com
+  957  ssh root@drkafka1.drocp.mcxcdp.com
+  958  ssh root@drkafka3.drocp.mcxcdp.com
+  959  ssh root@drkafka2.drocp.mcxcdp.com
+  960  oc adm top po
+  961  oc adm top no
+  962  oc get no
+  963  oc describe node drkafka2.drocp.mcxcdp.com
+  964  oc describe node drkafka3.drocp.mcxcdp.com
+  965  oc describe node drkafka2.drocp.mcxcdp.com
+  966  oc describe node drkafka3.drocp.mcxcdp.com
+  967  oc describe node drkafka2.drocp.mcxcdp.com
+  968  oc describe node drkafka1.drocp.mcxcdp.com
+  969  oc describe node drkafka2.drocp.mcxcdp.com
+  970  oc describe node drkafka2.drocp.mcxcdp.com |grep Taints
+  971  oc describe node drkafka2.drocp.mcxcdp.com |grep taints
+  972  oc get no
+  973  oc adm top no
+  974  oc adm top po --sort-by=memory
+  975  oc get po -o wide |grep rms-cottoncndy-const-level-oi-monitoring-7db66487fc-4hm6c
+  976  oc get po -o wide |grep rms-nickel-const-level-oi-monitoring-6d767b68b9-xqbsk
+  977  oc get po -o wide |grep rms-steelrebar-const-level-oi-monitoring-665b85c7d9-tmqsn
+  978  oc get po -o wide |grep rms-mcxenrgdex-const-level-oi-monitoring-865d9b4485-2x5qv
+  979  oc get po -o wide |grep rms-copper-const-level-oi-monitoring-684787b569-hrcxp
+  980  oc get po -o wide |grep rms-aluminium-const-level-oi-monitoring-74cfd664ff-cgcdk
+  981  oc get po -o wide |grep rms-kapas-const-level-oi-monitoring-7bf946879f-xttwg
+  982  oc get po -o wide |grep rms-mcxbulldex-const-level-oi-monitoring-85c748f5bf-gdp2k
+  983  oc adm top po --sort-by=memory --output=NAME
+  984  vi /tmp/cns-pods
+  985  cat /tmp/cns-pods |xargs -I {} oc get po {} -o wide
+  986  vi /tmp/cns-pods-with node
+  987  cat /tmp/cns-pods-with node |grep -i drkafka3.drocp.mcxcdp.com
+  988  clear
+  989  oc adm top no
+  990  ssh core@drkafka1.drocp.mcxcdp.com
+  991  ssh root@drkafka1.drocp.mcxcdp.com
+  992  oc adm top no
+  993  date
+  994  oc adm top no
+  995  date
+  996  oc adm top no
+  997  date
+  998  oc adm top no
+  999  oc get po -A |grep -i drrms16
+ 1000  oc get po -A |grep -i drrms16 |wc -l
+ 1001  oc get po -A |grep -i drrms15 |wc -l
+ 1002  oc adm top po kube-rbac-proxy-crio-drrms16.drocp.mcxcdp.com
+ 1003  oc adm top po kube-rbac-proxy-crio-drrms16.drocp.mcxcdp.com -n openshift-machine-config-operator
+ 1004  oc adm top po -n openshift-machine-config-operator
+ 1005  oc adm top no
+ 1006  date
+ 1007  oc adm top no
+ 1008  date
+ 1009  oc adm top no
+ 1010  date
+ 1011  history
+[ocpmon@drbastion ~]$
+
+
+ldapwhoami -x -D "uid=10210CMCHCKR082,ou=10210,ou=members,o=mock,dc=mcxcdp,dc=com" -H ldap://192.168.72.164:1636 -W -w Mcx@40321

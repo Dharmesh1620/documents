@@ -1,0 +1,217 @@
+Post Installation Task
+==================================================================================================================================
+Mirror the Require Operator Post installation
+==================================================================================================================================
+Disable the default OperatorSource objects
+#oc patch operatorhub cluster --type json -p '[{"op": "add", "path": "/spec/disableAllDefaultSources", "value": true}]'
+
+Set the "REG_CREDS" environment variable
+
+#export REG_CREDS=/root/openshiftconf/pull-secret.json
+
+Run below comamnd to push the redhat-operators index image to your mirror registry
+==================================================================================================================================================
+#mkdir require-operator
+cd require-operator
+Create a operatdor detail as below
+# cat oprator.yaml
+kind: ImageSetConfiguration
+apiVersion: mirror.openshift.io/v1alpha2
+storageConfig:
+  registry:
+    imageURL: islregistry.islocp.mcxcdp.com:8443/mirror/oc-mirror-metadata   
+    skipTLS: false
+mirror:
+  operators:
+  - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.14      
+    packages:
+    - name: "elasticsearch-operator
+      channels:
+      - name: "stable-5.8"
+    - name: "jaeger-product"
+      channels:
+      - name: "stable"
+    - name: "local-storage-operator"
+      channels:
+      - name: "stable"
+    - name: "sandboxed-containers-operator"
+      channels:
+      - name: "stable"
+
+#nohup oc-mirror --config=oprator.yaml docker://islregistry.islocp.mcxcdp.com:8443 --dest-skip-tls --continue-on-error --ignore-history  --skip-missing --skip-pruning --skip-metadata-check > optr.log 2>&1 &
+nohup oc-mirror --config=imageset-config.yaml docker://islregistry.islocp.mcxcdp.com:8443 --dest-skip-tls --continue-on-error --ignore-history --skip-pruning --skip-missing --skip-metadata-check > mirroroutput-25-05-2025.log 2>&1 &
+
+When complete then it will generate result-* folder and catalogsource yaml file
+[root@mirror alloperator]# ll
+total 180
+drwxr-xr-x 4 root root     47 Jun  1 22:24 oc-mirror-workspace
+-rw-r--r-- 1 root root   1045 Apr 18 11:15 oprator.yaml
+-rw-r--r-- 1 root root   1483 Apr 18 10:14 oprator.yaml_bkp
+-rw-r--r-- 1 root root 175380 Jun  1 22:24 optr.log
+[root@mirror alloperator]# cd oc-mirror-workspace/
+[root@mirror oc-mirror-workspace]# ll
+total 0
+drwxr-xr-x 2 root root  28 Jun  1 22:04 publish
+drwxr-xr-x 4 root root 153 Jun  1 22:24 results-1748796874
+[root@mirror oc-mirror-workspace]# cd results-1748796874/
+[root@mirror results-1748796874]# ll
+total 28
+-rwxr-xr-x 1 root root   238 Jun  1 22:24 catalogSource-cs-redhat-operator-index.yaml
+drwxr-xr-x 2 root root     6 Jun  1 21:52 charts
+-rwxr-xr-x 1 root root   909 Jun  1 22:24 imageContentSourcePolicy.yaml
+-rw-r--r-- 1 root root 19012 Jun  1 22:24 mapping.txt
+drwxr-xr-x 2 root root     6 Jun  1 21:52 release-signatures
+[root@mirror results-1748796874]# #oc apply -f catalogSource-cs-redhat-operator-index.yaml
+[root@mirror results-1748796874]#
+
+=================================================================================================================================================
+=================================================================================================================================================
+Configuring the Cluster Samples Operator for restricted networks OCP Cluster
+
+#oc get configs.samples.operator.openshift.io
+
+#oc edit configs.samples.operator.openshift.io
+..
+spec:
+architectures:
+- x86_64
+managementState: Unmanaged
+samplesRegistry: mirror.ocp.testlab.corp:8443    ---> Change this value to your private registry and save
+
+Filter out the Samples Operator Images which you want to mirror in Local Mirror Registry
+#SAMPLE_OPERATOR_IMAGES='^cli|jenkins|installer|must-gather|oauth-proxy|tests|tools'
+#oc get is -n openshift | egrep ${SAMPLE_OPERATOR_IMAGES} | awk '{print $1}'
+Get the Image Stream URL to pull image
+#oc get is cli -n openshift -o json | jq .spec.tags[].from.name | egrep 'registry.redhat.io|quay.io' ----> use this for each URL like cli 
+It will dispaly the image url
+
+Mirror the Image to Quay Mirror registry using skopeo command
+
+skopeo copy --all docker://quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:d1aa0e43809eb78099a4187055f60551df26ec873647b850d4071d2ac1cd0562
+docker://islregistry.islocp.mcxcdp.com:8443/openshift-release-dev/ocp-v4.0-art-dev
+====================================================================================================================================================
+====================================================================================================================================================
+Applying a custom Alertmanager configuration with the SMTP details
+
+#oc -n openshift-monitoring get secret alertmanager-main --template='{{ index .data "alertmanager.yaml" }}' | base64 -d > alertmanager.yaml
+# vi alertmanager.yaml
+"global":
+  "http_config":
+    "proxy_from_environment": true
+"inhibit_rules":
+- "equal":
+  - "namespace"
+  - "alertname"
+  "source_matchers":
+  - "severity = critical"
+  "target_matchers":
+  - "severity =~ warning|info"
+- "equal":
+  - "namespace"
+  - "alertname"
+  "source_matchers":
+  - "severity = warning"
+  "target_matchers":
+  - "severity = info"
+"receivers":
+- "name": "Default"
+  "email_configs"
+    - "to": "mcxsystems@mcxindia.com"
+      "from": "ISLOCPALERT@mcxindia"
+	  "smarthost": "SMTP"
+	  "send_resolved": "true"
+- "name": "Watchdog"
+- "name": "Critical"
+"route":
+  "group_by":
+  - "namespace"
+  "group_interval": "5m"
+  "group_wait": "30s"
+  "receiver": "Default"
+  "repeat_interval": "12h"
+  "routes":
+  - "matchers":
+    - "alertname = Watchdog"
+    "receiver": "Watchdog"
+  - "matchers":
+    - "severity = critical"
+    "receiver": "Critical"
+
+
+
+
+
+===========================================================================================================================================
+===========================================================================================================================================
+Configuring Openshift Monitoring Components with Persistent Storage
+Create a config map in openshift-monitoring namespace
+# vi cluster-monitoring-config.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-monitoring-config
+  namespace: openshift-monitoring
+data:
+  config.yaml: |
+    enableUserWorkload: true
+    prometheusK8s:
+	  retention: 15d
+      volumeClaimTemplate:
+        metadata:
+          name: prometheus
+        spec:
+          storageClassName: fast
+          volumeMode: Filesystem
+          resources:
+            requests:
+              storage: 500Gi
+    alertmanagerMain:
+      enabled: true
+      volumeClaimTemplate:
+        metadata:
+          name: alertmanager
+        spec:
+          storageClassName: fast
+          volumeMode: Filesystem
+          resources:
+            requests:
+              storage: 15Gi
+
+# oc create -f cluster-monitoring-config.yaml
+
+
+===========================================================================================================================================
+===========================================================================================================================================
+Deploying Openshift Internal Registry with Persistent Storage
+#oc edit configs.imageregistry.operator.openshift.io
+
+...
+spec:
+nodeSelector:
+node-role.kubernetes.io/infraaux: ""
+...
+managementState: Managed   -----> Changed to Managed
+
+#Create a PVC for internal image-registry
+#vi image-registry-pvc.yaml
+ 
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: image-registry-storage
+  namespace: openshift-image-registry
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 500Gi
+  volumeName: csiunity-6f14e1d6f1
+  storageClassName: unity-nfs
+  volumeMode: Filesystem
+status:
+  phase: Bound
+  accessModes:
+    - ReadWriteMany
+  capacity:
+    storage: 500Gi

@@ -1,0 +1,20 @@
+============
+>> Login to cluster
+
+$ oc adm cordon <node>
+
+$ oc adm drain <node> --ignore-daemonsets=true --delete-emptydir-data=true
+
+>> Login to node
+
+$ subscription-manager repos --disable="rhocp-4.14-for-rhel-8-x86_64-rpms"
+
+$ yum versionlock clear
+
+$ yum update
+
+$ Reboot node
+============	
+Post reboot
+
+oc adm uncordon <node>

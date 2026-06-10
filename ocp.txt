@@ -1,0 +1,10 @@
+podman pull nfrregistry.mcxnfr.com:8443/bancs-hptm-rms-core/hptm-service-rms-margin-management
+https://nfrregistry.mcxnfr.com:8443/
+username: init
+Password: Mcx@1234
+--------------------------
+ssh 192.168.80.189
+Connect ssh nfrregistry
+https://oauth-openshift.apps.nfrocp.mcxnfr.com/
+ -u ocadmin -p #Notifie$@Jul25#
+192.168.80.200 --rdp

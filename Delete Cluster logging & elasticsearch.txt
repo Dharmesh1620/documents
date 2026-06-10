@@ -1,0 +1,167 @@
+======================================================================================================================================================
+Backup
+======================================================================================================================================================
+# oc get clusterlogging instance -n openshift-logging -o yaml > clusterlogging-cr-backup.yaml
+# oc get clusterlogforwarder -n openshift-logging -o yaml > logforwarder-cr-backup.yaml
+# oc get subscription cluster-logging  -n openshift-logging -o yaml > cluster-logging-subscription.yaml
+# oc get csv cluster-logging.v5.8.2 -n openshift-logging -o yaml  > csv_cluster-logging.v5.8.2.yaml
+
+# oc get subscription elasticsearch-operator -n openshift-operators-redhat -o yaml > subscription_elasticsearch-operator.yaml
+# oc get clusterserviceversion elasticsearch-operator.v5.8.15 -n openshift-operators-redhat -o yaml >  csv_elasticsearch-operator.yaml
+# oc get crd elasticsearches.logging.openshift.io -o yaml > crd_elasticsearch-operator.yaml
+
+
+======================================================================================================================================================
+Steps to delete cluster-logging operator
+======================================================================================================================================================
+
+# oc get po -n openshift-logging
+NAME                                            READY   STATUS              RESTARTS           AGE
+cluster-log-forwarder-4dctb                     1/1     Running             4                  171d
+cluster-log-forwarder-4q52q                     1/1     Running             9                  171d
+cluster-log-forwarder-5zqcl                     1/1     Running             14                 171d
+cluster-log-forwarder-9xclt                     1/1     Running             14                 171d
+cluster-log-forwarder-b5d6v                     1/1     Running             14                 171d
+cluster-log-forwarder-fjh9f                     1/1     Running             14                 171d
+cluster-log-forwarder-fnfhn                     1/1     Running             8                  171d
+cluster-log-forwarder-g9hwj                     1/1     Running             4                  171d
+cluster-log-forwarder-gqgbn                     1/1     Running             9                  171d
+cluster-log-forwarder-gstjj                     1/1     Running             14                 171d
+cluster-log-forwarder-hj54b                     1/1     Running             13                 171d
+cluster-log-forwarder-kdwf7                     1/1     Running             13                 171d
+cluster-log-forwarder-ml552                     1/1     Running             9                  171d
+cluster-log-forwarder-mqvls                     1/1     Running             12                 149d
+cluster-log-forwarder-qc52g                     1/1     Running             11                 171d
+cluster-log-forwarder-sp5hg                     1/1     Running             4                  171d
+cluster-log-forwarder-zfxtz                     1/1     Running             8                  171d
+cluster-logging-operator-75d588974d-wdfjl       1/1     Running             0                  4d5h
+collector-4w2tz                                 1/1     Running             9                  107d
+collector-d2vdl                                 1/1     Running             6                  107d
+collector-dkqp8                                 1/1     Running             7                  107d
+collector-fn4hl                                 1/1     Running             13                 107d
+collector-frf6q                                 1/1     Running             31                 107d
+collector-hd6zg                                 1/1     Running             22                 107d
+collector-hrss5                                 1/1     Running             9                  107d
+collector-jrqsb                                 1/1     Running             8                  107d
+collector-mvxkv                                 1/1     Running             28 (4d5h ago)      107d
+collector-phb5m                                 1/1     Running             13                 107d
+collector-qknq4                                 1/1     Running             9                  107d
+collector-qps9v                                 1/1     Running             9                  107d
+collector-qpxpx                                 1/1     Running             19                 107d
+collector-v72km                                 1/1     Running             9                  107d
+collector-v7f47                                 1/1     Running             4                  107d
+collector-xb4sf                                 1/1     Running             24                 107d
+collector-xpzgr                                 1/1     Running             23                 107d
+elasticsearch-cdm-am0fujz8-1-54bd55ccc4-lrbhp   0/2     ContainerCreating   0                  58s
+elasticsearch-im-app-29533545-xjw6g             0/1     Error               0                  11m
+elasticsearch-im-audit-29533545-vtj9k           0/1     Error               0                  11m
+elasticsearch-im-infra-29533545-c9xgz           0/1     Error               0                  11m
+kibana-688944bf4c-w589r                         1/2     CrashLoopBackOff    1193 (4m27s ago)   4d5h
+
+[mcx-infra@dransible ~]$ oc get clusterloggings.logging.openshift.io -n openshift-logging
+NAME       MANAGEMENT STATE
+instance   Managed
+
+[mcx-infra@dransible ~]$ oc get clusterlogforwarders.logging.openshift.io -n openshift-logging
+NAME                        AGE
+cluster-log-forwarder       171d
+clusterlogforwarderkibana   107d
+[mcx-infra@dransible ~]$
+
+Delete instance.
+
+# oc delete clusterloggings.logging.openshift.io instance -n openshift-logging
+# oc delete clusterlogforwarders.logging.openshift.io cluster-log-forwarder -n openshift-logging
+
+Make sure all pods related to instace should be zero.
+
+[mcx-infra@dransible ~]$ oc get subscription -n openshift-logging
+NAME              PACKAGE           SOURCE                  CHANNEL
+cluster-logging   cluster-logging   redhat-operator-index   stable-5.8
+
+# oc delete subscription cluster-logging  -n openshift-logging
+
+[mcx-infra@dransible ~]$ oc get csv -n openshift-logging
+NAME                                       DISPLAY                                          VERSION                   REPLACES                        PHASE
+cluster-logging.v5.8.2                     Red Hat OpenShift Logging                        5.8.2                     cluster-logging.v5.8.1          Succeeded
+elasticsearch-operator.v5.8.15             OpenShift Elasticsearch Operator                 5.8.15                    elasticsearch-operator.v5.8.2   Succeeded
+jaeger-operator.v1.42.0-5-0.1687199951.p   Red Hat OpenShift distributed tracing platform   1.42.0-5+0.1687199951.p   jaeger-operator.v1.42.0-5       Succeeded
+
+# oc delete csv cluster-logging.v5.8.2 -n openshift-logging  
+
+============================================================================================================================================================================================================================
+Steps to Delete Elasticsearch operator 
+============================================================================================================================================================================================================================
+[mcx-infra@dransible ~]$ oc get pods -A | grep elasticsearch-operator
+openshift-operators-redhat                         elasticsearch-operator-fb69f4bf8-xghrb                      2/2     Running             0                  4d5h
+
+
+[mcx-infra@dransible ~]$ oc get subscription -n openshift-operators-redhat
+NAME                     PACKAGE                  SOURCE                  CHANNEL
+elasticsearch-operator   elasticsearch-operator   redhat-operator-index   stable-5.8
+
+# oc delete subscription elasticsearch-operator -n openshift-operators-redhat
+
+[mcx-infra@dransible ~]$ oc get csv  -n openshift-operators-redhat
+NAME                                       DISPLAY                                          VERSION                   REPLACES                        PHASE
+cluster-logging.v5.8.2                     Red Hat OpenShift Logging                        5.8.2                     cluster-logging.v5.8.1          Succeeded
+elasticsearch-operator.v5.8.15             OpenShift Elasticsearch Operator                 5.8.15                    elasticsearch-operator.v5.8.2   Succeeded
+jaeger-operator.v1.42.0-5-0.1687199951.p   Red Hat OpenShift distributed tracing platform   1.42.0-5+0.1687199951.p   jaeger-operator.v1.42.0-5       Succeeded
+
+
+# oc delete csv elasticsearch-operator.v5.8.15 -n openshift-operators-redhat
+
+
+[mcx-infra@dransible ~]$ oc get crd elasticsearches.logging.openshift.io
+NAME                                   CREATED AT
+elasticsearches.logging.openshift.io   2024-01-18T10:05:34Z
+
+# oc delete crd elasticsearches.logging.openshift.io
+
+
+5. Verify Removal
+oc get pods -n <namespace> | grep elasticsearch
+oc get sub -n <namespace>
+============================================================================================================================================================================================================================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

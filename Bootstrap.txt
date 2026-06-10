@@ -1,0 +1,10 @@
+1. it's a temporary machine . after the control plane in up state we can delete it.
+2. it's contain the inital configuration of the ocp cluster. 
+3. it have it's own k8s control plane and etcd.
+4. in the starting it fetches the configuration fron the nootstrap machine and start the booting.
+5. the bootstrap control plane schduled the production control plane on production machine.
+6. then in production control plane clusterversion operator comes online and it start the installation of the ETCD operator.
+7. then ETCD operator scale up on the all control plane.
+8. then bootstrap control plane shutdown and passes the control to production control plane.
+9. then control plane setup the compute nodes.
+10. then control plane setup the additional services in the form of operator. 

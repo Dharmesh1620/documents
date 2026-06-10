@@ -1,0 +1,22 @@
+Work around steps.
+
+1. cordon the 2 nodes.
+#oc adm cordon node/drkafka1.drocp.mcxcdp.com
+#oc adm cordon node/drkafka3.drocp.mcxcdp.com
+
+2. move to namespace "bancs-hptm-cns-core" and verify the number of application pods on each of three kafka1, kafka2 and kafka3 nodes.
+#oc project bancs-hptm-cns-core
+#oc get po -o wide |grep -i drkafka1 |wc -l
+#oc get po -o wide |grep -i drkafka3 |wc -l
+#oc get po -o wide |grep -i drkafka2 |wc -l
+
+3. Identify the pods and restart the pods to deploy on drkafka2 server, Make sure each node gets around 20 pods of 59 from the namespace.
+#oc delete po <pod-name>
+#oc get po -o wide
+#oc get po -o wide |grep -i drkafka1 |wc -l
+#oc get po -o wide |grep -i drkafka3 |wc -l
+#oc get po -o wide |grep -i drkafka2 |wc -l
+
+4.Uncordon the nodes once all pod are deployed on all three (kafka1, kafka2 and kafka3)nodes.
+#oc adm uncordon node/drkafka1.drocp.mcxcdp.com
+#oc adm uncordon node/drkafka3.drocp.mcxcdp.com

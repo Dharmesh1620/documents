@@ -1,0 +1,35 @@
+=====================================================================================
+>> Login to cluster 
+
+ssh 192.168.72.116
+
+$ oc login https://api.drocp.mcxcdp.com:6443 -u ocadmin -p Mcx@1234
+
+$ oc get no
+
+$ oc adm cordon <nodename>
+
+$ oc get no
+
+$ oc adm drain <nodename> --ignore-daemonsets=true --delete-emptydir-data=true
+=====================================================================================
+>> Login to node
+
+$ subscription-manager repos --disable="rhocp-4.14-for-rhel-8-x86_64-rpms" --disable="fast-datapath-for-rhel-8-x86_64-rpms"
+
+$ yum repolist 
+
+$ yum versionlock clear
+
+$ yum update
+
+$ sosreport
+
+$ scp sosreport to remote server
+
+$ Reboot 
+=====================================================================================
+Post reboot
+
+oc adm uncordon <nodename>
+======================================================================================

@@ -1,0 +1,47 @@
+We have checked provided solutions & docs -  https://access.redhat.com/solutions/4799921: 
+==> We do not have worker.ign used during the installation. 
+
+Find below process i have prepared & help me with your suggestion if any addition or changes  required
+
+#########Addition of RHCOS node############
+
+1. Download the RHCOS ISO or OVA that matches OCP 4.18.30  version.
+https://mirror.openshift.com/pub/openshift-v4/dependencies/rhcos/4.18/rhcos-4.18.30-x86_64-live.x86_64.iso
+
+
+2. Extract Worker.ign from Running Cluster Secrets using below 
+https://access.redhat.com/solutions/5504291
+# oc extract secret/worker-user-data -n openshift-machine-api --keys=userData --to=- > worker.ign
+
+3. Move extracted worker.ign to the web root: 
+sudo cp worker.ign /var/www/html/worker.ign
+sudo chmod 644 /var/www/html/worker.ign
+
+Verify Accessibility:Ensure we can  reach the file from network 
+(e.g., curl -I http://<SVR_IP>/worker.ign)
+
+3. Boot the new node from the RHCOS 4.18.30 ISO
+'e' (for UEFI/GRUB) to edit the kernel command line during boot
+Add the following parameters to the end of the line (usually after initrd.img or coreos.live.rootfs_url):
+
+coreos.inst.install_dev=/dev/sda \
+coreos.inst.ignition_url=http://<SVR_IP>/worker.ign
+coreos.inst=yes
+ip=<dhcp or static IP address>  
+bond=<bonded_interface> 
+
+Press CRL+x , it will start the installation & use worker.ign for further config itsself.
+
+4. Post installation complete run "oc get csr" to find and approve the requests from this new node.
+$ oc adm certificate approve <csr_name>
+
+########Removal of existing RHEL worker node#########
+
+$ oc adm cordon <node_name>
+$ oc adm drain <node_name> --force --delete-local-data --ignore-daemonsets
+$ oc get node <node_name> -o yaml > backupnode.yaml
+$ oc delete node <node_name>
+In order to monitor the deletion of the node, get the kubelet live logs:
+$ oc adm node-logs <node-name> -u kubelet
+Decommission the node once it is in shutdown mode
+#####################################################

@@ -1,0 +1,351 @@
+
+1. Mirror all images for loki operator & cluster logging 
+
+[root@drregistry 4.16.45-4.18.30]# cat imageset-config-4.18.30.yaml
+apiVersion: mirror.openshift.io/v1alpha2
+kind: ImageSetConfiguration
+storageConfig:
+  local:
+    path: drregistry.drocp.mcxcdp.com:8443/ocp4/openshift4
+mirror:
+  platform:
+    channels:
+    - name: stable-4.17
+      minVersion: 4.17.45
+      maxVersion: 4.17.45
+      shortestPath: true
+    - name: stable-4.18
+      minVersion: 4.18.30
+      maxVersion: 4.18.30
+      shortestPath: true
+  operators:
+  - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.18
+    packages:
+      - name: cluster-logging
+        channels:
+          - name: stable-6.4
+      - name: loki-operator
+        channels:
+          - name: stable-6.4
+  additionalImages:
+  - name: registry.redhat.io/ubi8/ubi:latest
+  - name: registry.redhat.io/ubi9/ubi:latest
+  - name: registry.redhat.io/rhel9/support-tools:latest
+  - name: registry.redhat.io/rhel8/support-tools:latest
+  helm: {}
+
+  2. Post mirroring go to mirror path & apply "catalogSourc" & "imageContentSourcePolic"
+
+[root@drregistry operator]# cd ../oc-mirror-workspace/
+[root@drregistry oc-mirror-workspace]# ll
+total 0
+drwxr-x--- 2 root root  28 Feb 28 11:27 publish
+drwxr-x--- 4 root root 102 Feb 28 11:27 results-1772258238
+drwxr-x--- 4 root root 102 Feb 28 11:36 results-1772258811
+drwxr-x--- 4 root root 153 Feb 28 12:50 results-1772263178
+[root@drregistry oc-mirror-workspace]#
+[root@drregistry oc-mirror-workspace]# cd publish/
+[root@drregistry publish]# ll
+total 0
+[root@drregistry publish]# cd ..
+[root@drregistry oc-mirror-workspace]# cd results-1772263178
+[root@drregistry results-1772263178]# ll
+total 128
+-rwxr-x--- 1 root root    242 Feb 28 12:50 catalogSource-cs-redhat-operator-index.yaml
+drwxr-x--- 2 root root      6 Feb 28 11:37 charts
+-rwxr-x--- 1 root root   1332 Feb 28 12:50 imageContentSourcePolicy.yaml
+-rw-r----- 1 root root 121665 Feb 28 12:50 mapping.txt
+drwxr-x--- 2 root root    144 Mar 14 07:17 release-signatures
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]# ls -lrth
+total 128K
+drwxr-x--- 2 root root    6 Feb 28 11:37 charts
+-rw-r----- 1 root root 119K Feb 28 12:50 mapping.txt
+-rwxr-x--- 1 root root  242 Feb 28 12:50 catalogSource-cs-redhat-operator-index.yaml
+-rwxr-x--- 1 root root 1.4K Feb 28 12:50 imageContentSourcePolicy.yaml
+drwxr-x--- 2 root root  144 Mar 14 07:17 release-signatures
+[root@drregistry results-1772263178]# oc apply -f catalogSource-cs-redhat-operator-index.yaml
+catalogsource.operators.coreos.com/cs-redhat-operator-index created
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]# ls -lrth
+total 128K
+drwxr-x--- 2 root root    6 Feb 28 11:37 charts
+-rw-r----- 1 root root 119K Feb 28 12:50 mapping.txt
+-rwxr-x--- 1 root root  242 Feb 28 12:50 catalogSource-cs-redhat-operator-index.yaml
+-rwxr-x--- 1 root root 1.4K Feb 28 12:50 imageContentSourcePolicy.yaml
+drwxr-x--- 2 root root  144 Mar 14 07:17 release-signatures
+[root@drregistry results-1772263178]# oc apply -f imageContentSourcePolicy.yaml
+imagecontentsourcepolicy.operator.openshift.io/generic-0 created
+imagecontentsourcepolicy.operator.openshift.io/operator-0 configured
+imagecontentsourcepolicy.operator.openshift.io/release-0 unchanged
+[root@drregistry results-1772263178]#
+
+3. Search for Loki-related Operator  available for installation in your OpenShift cluster.
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]# oc get packagemanifests -n openshift-marketplace | grep loki
+loki-operator                                                                 2m59s
+
+Note: Check if loki is showing in console for installation.
+If not then 
+
+4. Force a manual refresh of the Operator Lifecycle Manager (OLM) cache when it fails to automatically pick up updates from your Operator catalogs
+[root@drregistry results-1772263178]# oc project openshift-operator-lifecycle-manager
+Now using project "openshift-operator-lifecycle-manager" on server "https://api.drocp.mcxcdp.com:6443".
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]# oc get po
+NAME                                      READY   STATUS    RESTARTS   AGE
+catalog-operator-594685445d-sqc2j         1/1     Running   0          17m
+olm-operator-66c9c78bcd-v7z42             1/1     Running   0          17m
+package-server-manager-5d5ddd8d89-svtrd   2/2     Running   0          3h36m
+packageserver-7fc57c8964-42754            1/1     Running   0          2m39s
+packageserver-7fc57c8964-67dq6            1/1     Running   0          3h36m
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]# oc delete po catalog-operator-594685445d-sqc2j olm-operator-66c9c7                                                                                                           8bcd-v7z42
+pod "catalog-operator-594685445d-sqc2j" deleted
+pod "olm-operator-66c9c78bcd-v7z42" deleted
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]# oc get po
+NAME                                      READY   STATUS    RESTARTS   AGE
+catalog-operator-594685445d-ddbpk         1/1     Running   0          13s
+olm-operator-66c9c78bcd-bmvh5             1/1     Running   0          13s
+package-server-manager-5d5ddd8d89-svtrd   2/2     Running   0          3h37m
+packageserver-7fc57c8964-67dq6            1/1     Running   0          3h37m
+packageserver-7fc57c8964-sxzwx            1/1     Running   0          2s
+[root@drregistry results-1772263178]#
+[root@drregistry results-1772263178]#
+
+5. Delete the cs-redhat-operator-index pod to force the CatalogSource to pull the latest metadata directly from the Red Hat registry
+[root@drregistry ~]# oc project openshift-marketplace
+Now using project "openshift-marketplace" on server "https://api.drocp.mcxcdp.com:6443".
+[root@drregistry ~]#
+[root@drregistry ~]#
+[root@drregistry ~]# oc get po
+NAME                                    READY   STATUS    RESTARTS   AGE
+certified-operator-index-sdb8r          1/1     Running   0          2m5s
+cs-redhat-operator-index-bhl4k          0/1     Running   0          45s
+marketplace-operator-7d554c659f-jm54j   1/1     Running   0          9s
+redhat-operator-index-w6q8k             1/1     Running   0          108s
+[root@drregistry ~]# oc get po -o yaml >> /tmp/cs-redhat-operator-index.out
+[root@drregistry ~]#
+[root@drregistry ~]#
+[root@drregistry ~]#
+[root@drregistry ~]# oc get po
+NAME                                    READY   STATUS    RESTARTS   AGE
+certified-operator-index-sdb8r          1/1     Running   0          2m19s
+cs-redhat-operator-index-bhl4k          1/1     Running   0          59s
+marketplace-operator-7d554c659f-jm54j   1/1     Running   0          23s
+redhat-operator-index-w6q8k             1/1     Running   0          2m2s
+[root@drregistry ~]#
+
+[root@drregistry ~]# oc delete po cs-redhat-operator-index-bhl4k
+pod "cs-redhat-operator-index-bhl4k" deleted
+
+
+[root@drregistry ~]# vim /tmp/loki.yaml
+[root@drregistry ~]# cat /tmp/loki.yaml
+apiVersion: operators.coreos.com/v1alpha1
+kind: Subscription
+metadata:
+  name: loki-operator
+  namespace: openshift-operators-redhat
+spec:
+  channel: stable-6.4
+  installPlanApproval: Automatic
+  name: loki-operator
+  source: cs-redhat-operator-index
+  sourceNamespace: openshift-marketplace
+[root@drregistry ~]#
+[root@drregistry ~]# oc apply -f /tmp/loki.yaml
+subscription.operators.coreos.com/loki-operator created
+[root@drregistry ~]#
+[root@drregistry ~]# oc get project openshift-operators-redhat
+NAME                         DISPLAY NAME   STATUS
+openshift-operators-redhat                  Active
+[root@drregistry ~]#
+[root@drregistry ~]# oc project openshift-operators-redhat
+Now using project "openshift-operators-redhat" on server "https://api.drocp.mcxcdp.com:6443".
+[root@drregistry ~]#
+[root@drregistry ~]# oc get po
+NAME                                               READY   STATUS    RESTARTS   AGE
+loki-operator-controller-manager-6b5d5c786-2sz99   2/2     Running   0          80s
+[root@drregistry ~]#
+[root@drregistry 4.16.45-4.18.30]# oc get csv -n openshift-operators-redhat
+NAME                                       DISPLAY                                          VERSION                   REPLACES                    PHASE
+cluster-logging.v6.4.2                     Red Hat OpenShift Logging                        6.4.2                     cluster-logging.v6.4.1      Succeeded
+jaeger-operator.v1.42.0-5-0.1687199951.p   Red Hat OpenShift distributed tracing platform   1.42.0-5+0.1687199951.p   jaeger-operator.v1.42.0-5   Installing
+loki-operator.v6.4.2                       Loki Operator                                    6.4.2                     loki-operator.v6.4.1        Succeeded
+
+
+
+====================== DC  solve by below ==== 3 APRIL =================
+
+[root@dcregistry results-1774670531]# oc get catalogsource -n openshift-marketplace redhat-operators-logging -o yaml
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  creationTimestamp: "2024-12-10T02:20:35Z"
+  generation: 1
+  name: redhat-operators-logging
+  namespace: openshift-marketplace
+  resourceVersion: "1171083684"
+  uid: bf10cd7e-41e3-4dec-bbab-6be824e46393
+spec:
+  displayName: redhat operators logging
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/os: linux
+      node-role.kubernetes.io/master: ""
+    priorityClassName: system-cluster-critical
+    securityContextConfig: restricted
+    tolerations:
+    - effect: NoSchedule
+      key: node-role.kubernetes.io/master
+      operator: Exists
+    - effect: NoExecute
+      key: node.kubernetes.io/unreachable
+      operator: Exists
+      tolerationSeconds: 120
+    - effect: NoExecute
+      key: node.kubernetes.io/not-ready
+      operator: Exists
+      tolerationSeconds: 120
+  image: dcregistry.dcocp.mcxcdp.com:8443/logging/redhat/redhat-operator-index:v4.12
+  priority: -100
+  publisher: Red Hat
+  sourceType: grpc
+status:
+  connectionState:
+    address: redhat-operators-logging.openshift-marketplace.svc:50051
+    lastConnect: "2026-04-03T13:46:38Z"
+    lastObservedState: READY
+  registryService:
+    createdAt: "2026-04-03T09:04:33Z"
+    port: "50051"
+    protocol: grpc
+    serviceName: redhat-operators-logging
+    serviceNamespace: openshift-marketplace
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# ll
+total 128
+-rwxr-x--- 1 root root    242 Mar 28 09:32 catalogSource-cs-redhat-operator-index.yaml
+drwxr-x--- 2 root root      6 Mar 28 09:22 charts
+-rwxr-x--- 1 root root   1332 Mar 28 09:32 imageContentSourcePolicy.yaml
+-rw-r----- 1 root root 121665 Mar 28 09:32 mapping.txt
+drwxr-x--- 2 root root    144 Mar 28 09:23 release-signatures
+[root@dcregistry results-1774670531]# cat catalogSource-cs-redhat-operator-index.yaml
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: cs-redhat-operator-index
+  namespace: openshift-marketplace
+spec:
+  image: dcregistry.dcocp.mcxcdp.com:8443/redhat/redhat-operator-index:v4.18
+  sourceType: grpc
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# cp catalogSource-cs-redhat-operator-index.yaml catalogSource-cs-redhat-operator-index.yaml-org
+[root@dcregistry results-1774670531]# ll
+total 132
+-rwxr-x--- 1 root root    242 Mar 28 09:32 catalogSource-cs-redhat-operator-index.yaml
+-rwxr-x--- 1 root root    242 Apr  3 19:43 catalogSource-cs-redhat-operator-index.yaml-org
+drwxr-x--- 2 root root      6 Mar 28 09:22 charts
+-rwxr-x--- 1 root root   1332 Mar 28 09:32 imageContentSourcePolicy.yaml
+-rw-r----- 1 root root 121665 Mar 28 09:32 mapping.txt
+drwxr-x--- 2 root root    144 Mar 28 09:23 release-signatures
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# vi catalogSource-cs-redhat-operator-index.yaml
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# vi catalogSource-cs-redhat-operator-index.yaml
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# cat catalogSource-cs-redhat-operator-index.yaml
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: redhat-operators-logging
+  namespace: openshift-marketplace
+spec:
+  image: dcregistry.dcocp.mcxcdp.com:8443/redhat/redhat-operator-index:v4.18
+  sourceType: grpc
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# oc apply -f catalogSource-cs-redhat-operator-index.yaml
+Warning: resource catalogsources/redhat-operators-logging is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by oc apply. oc apply should only be used on resources created declaratively by either oc create --save-config or oc apply. The missing annotation will be patched automatically.
+catalogsource.operators.coreos.com/redhat-operators-logging configured
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# oc get po -n openshift-marketplace
+NAME                                    READY   STATUS              RESTARTS   AGE
+certified-operator-index-tn5sn          1/1     Running             0          4h16m
+marketplace-operator-7d554c659f-xkp7b   1/1     Running             0          6h16m
+redhat-operator-index-rv66f             1/1     Running             0          137m
+redhat-operators-logging-gt67g          0/1     ContainerCreating   0          15s
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# oc get po -n openshift-marketplace
+NAME                                    READY   STATUS              RESTARTS   AGE
+certified-operator-index-tn5sn          1/1     Running             0          4h16m
+marketplace-operator-7d554c659f-xkp7b   1/1     Running             0          6h16m
+redhat-operator-index-rv66f             1/1     Running             0          138m
+redhat-operators-logging-gt67g          0/1     ContainerCreating   0          23s
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# watch oc get po -n openshift-marketplace
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# oc get po -n openshift-marketplace
+NAME                                                              READY   STATUS            RESTARTS   AGE
+b42be0e84d359797ca2a6e73d6fbaa3b214e20650a24a735d2f27f15fc5dwg2   0/1     PodInitializing   0          79s
+certified-operator-index-tn5sn                                    1/1     Running           0          4h19m
+marketplace-operator-7d554c659f-xkp7b                             1/1     Running           0          6h19m
+redhat-operator-index-rv66f                                       1/1     Running           0          141m
+redhat-operators-logging-gt67g                                    1/1     Running           0          3m36s
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# watch oc get po -n openshift-marketplace
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# oc get po -n openshift-marketplace
+NAME                                                              READY   STATUS      RESTARTS   AGE
+b42be0e84d359797ca2a6e73d6fbaa3b214e20650a24a735d2f27f15fc5dwg2   0/1     Completed   0          2m11s
+certified-operator-index-tn5sn                                    1/1     Running     0          4h20m
+marketplace-operator-7d554c659f-xkp7b                             1/1     Running     0          6h20m
+redhat-operator-index-rv66f                                       1/1     Running     0          142m
+redhat-operators-logging-gt67g                                    1/1     Running     0          4m28s
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# oc get po -n openshift-marketplace
+NAME                                                              READY   STATUS      RESTARTS   AGE
+1c481a63b062fba23805a96fbf44f896524ab19af125ac7e67b5a931b7lw2l8   0/1     Init:1/2    0          8s
+b42be0e84d359797ca2a6e73d6fbaa3b214e20650a24a735d2f27f15fc5dwg2   0/1     Completed   0          2m55s
+certified-operator-index-tn5sn                                    1/1     Running     0          4h21m
+marketplace-operator-7d554c659f-xkp7b                             1/1     Running     0          6h21m
+redhat-operator-index-rv66f                                       1/1     Running     0          142m
+redhat-operators-logging-gt67g                                    1/1     Running     0          5m12s
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]# watch oc get po -n openshift-marketplace
+[root@dcregistry results-1774670531]# oc get po -n openshift-marketplace
+NAME                                                              READY   STATUS      RESTARTS   AGE
+1c481a63b062fba23805a96fbf44f896524ab19af125ac7e67b5a931b7lw2l8   0/1     Completed   0          82s
+b42be0e84d359797ca2a6e73d6fbaa3b214e20650a24a735d2f27f15fc5dwg2   0/1     Completed   0          4m9s
+certified-operator-index-tn5sn                                    1/1     Running     0          4h22m
+marketplace-operator-7d554c659f-xkp7b                             1/1     Running     0          6h22m
+redhat-operator-index-rv66f                                       1/1     Running     0          144m
+redhat-operators-logging-gt67g                                    1/1     Running     0          6m26s
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+[root@dcregistry results-1774670531]#
+

@@ -1,0 +1,385 @@
+[root@dransible ~]# oc get no
+NAME                        STATUS   ROLES    AGE      VERSION
+drkafka1.drocp.mcxcdp.com   Ready    worker   3y199d   v1.29.14+f3cb5c1
+drkafka2.drocp.mcxcdp.com   Ready    worker   3y199d   v1.29.14+f3cb5c1
+drkafka3.drocp.mcxcdp.com   Ready    worker   3y199d   v1.29.14+f3cb5c1
+drmas11.drocp.mcxcdp.com    Ready    master   3y199d   v1.29.14+a6b193c
+drmas12.drocp.mcxcdp.com    Ready    master   3y199d   v1.29.14+a6b193c
+drmas13.drocp.mcxcdp.com    Ready    master   3y199d   v1.29.14+a6b193c
+drrms11.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms12.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms13.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms14.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms15.drocp.mcxcdp.com    Ready    worker   364d     v1.29.14+f3cb5c1
+drrms16.drocp.mcxcdp.com    Ready    worker   365d     v1.29.14+f3cb5c1
+drrms17.drocp.mcxcdp.com    Ready    worker   105d     v1.29.14+f3cb5c1
+drrms21.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms22.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms23.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+drrms24.drocp.mcxcdp.com    Ready    worker   3y199d   v1.29.14+f3cb5c1
+[root@dransible ~]# oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.16.45   True        False         False      41h
+baremetal                                  4.16.45   True        False         False      3y199d
+cloud-controller-manager                   4.16.45   True        False         False      3y199d
+cloud-credential                           4.16.45   True        False         False      3y199d
+cluster-autoscaler                         4.16.45   True        False         False      3y199d
+config-operator                            4.16.45   True        False         False      3y199d
+console                                    4.16.45   True        False         False      8d
+control-plane-machine-set                  4.16.45   True        False         False      2y167d
+csi-snapshot-controller                    4.16.45   True        False         False      2y245d
+dns                                        4.16.45   True        False         False      3y199d
+etcd                                       4.16.45   True        False         False      3y199d
+image-registry                             4.16.45   True        False         True       323d     ImagePrunerDegraded: Job has reached the specified backoff limit
+ingress                                    4.16.45   True        False         False      43d
+insights                                   4.16.45   True        False         False      3y199d
+kube-apiserver                             4.16.45   True        False         False      3y199d
+kube-controller-manager                    4.16.45   True        False         False      3y199d
+kube-scheduler                             4.16.45   True        False         False      3y199d
+kube-storage-version-migrator              4.16.45   True        False         False      20d
+machine-api                                4.16.45   True        False         False      3y199d
+machine-approver                           4.16.45   True        False         False      3y199d
+machine-config                             4.16.45   True        False         False      54d
+marketplace                                4.16.45   True        False         False      3y199d
+monitoring                                 4.16.45   True        False         False      22h
+network                                    4.16.45   True        False         False      3y199d
+node-tuning                                4.16.45   True        False         False      22d
+openshift-apiserver                        4.16.45   True        False         False      275d
+openshift-controller-manager               4.16.45   True        False         False      2y167d
+openshift-samples                          4.16.45   True        False         False      43d
+operator-lifecycle-manager                 4.16.45   True        False         False      3y199d
+operator-lifecycle-manager-catalog         4.16.45   True        False         False      3y199d
+operator-lifecycle-manager-packageserver   4.16.45   True        False         False      43d
+service-ca                                 4.16.45   True        False         False      3y199d
+storage                                    4.16.45   True        False         False      3y199d
+[root@dransible ~]# oc -n openshift-image-registry get jobs
+NAME                    COMPLETIONS   DURATION   AGE
+image-pruner-29469600   0/1           162m       162m
+[root@dransible ~]# oc -n openshift-image-registry describe job image-pruner-29469600
+Name:             image-pruner-29469600
+Namespace:        openshift-image-registry
+Selector:         batch.kubernetes.io/controller-uid=ed801558-ab00-484c-b162-596c4ea6d3f6
+Labels:           created-by=image-pruner
+Annotations:      batch.kubernetes.io/cronjob-scheduled-timestamp: 2026-01-12T00:00:00Z
+                  openshift.io/required-scc: restricted-v2
+Controlled By:    CronJob/image-pruner
+Parallelism:      1
+Completions:      1
+Completion Mode:  NonIndexed
+Start Time:       Mon, 12 Jan 2026 05:30:00 +0530
+Pods Statuses:    0 Active (0 Ready) / 0 Succeeded / 1 Failed
+Pod Template:
+  Labels:           batch.kubernetes.io/controller-uid=ed801558-ab00-484c-b162-596c4ea6d3f6
+                    batch.kubernetes.io/job-name=image-pruner-29469600
+                    controller-uid=ed801558-ab00-484c-b162-596c4ea6d3f6
+                    job-name=image-pruner-29469600
+  Service Account:  pruner
+  Containers:
+   image-pruner:
+    Image:      quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9babc613a3506e73e66624757bfda530a899f981c80ffbc1bc8aebbd3a09a8a9
+    Port:       <none>
+    Host Port:  <none>
+    Command:
+      /bin/sh
+    Args:
+      -c
+      set -eu
+      "$@" && exit
+      for i in 1 2 3 4 5; do
+        echo "attempt #$i has failed (exit code $?), going to make another attempt..." >&2
+        sleep $(($i * 30))
+        "$@" && break  # this is the last command of the script, so its last failure will be exit code of the script
+      done
+
+      arg0
+      oc
+      adm
+      prune
+      images
+      --confirm=true
+      --certificate-authority=/var/run/configmaps/serviceca/service-ca.crt
+      --keep-tag-revisions=3
+      --keep-younger-than=60m
+      --ignore-invalid-refs=true
+      --loglevel=1
+      --prune-registry=true
+      --registry-url=https://image-registry.openshift-image-registry.svc:5000
+    Requests:
+      cpu:        100m
+      memory:     256Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/configmaps/serviceca from serviceca (ro)
+  Volumes:
+   serviceca:
+    Type:               ConfigMap (a volume populated by a ConfigMap)
+    Name:               serviceca
+    Optional:           false
+  Priority Class Name:  system-cluster-critical
+Events:
+  Type     Reason                Age   From            Message
+  ----     ------                ----  ----            -------
+  Normal   SuccessfulCreate      165m  job-controller  Created pod: image-pruner-29469600-nnnf9
+  Warning  BackoffLimitExceeded  154m  job-controller  Job has reached the specified backoff limit
+[root@dransible ~]# oc get events -n openshift-image-registry
+LAST SEEN   TYPE      REASON                 OBJECT                            MESSAGE
+168m        Normal    Scheduled              pod/image-pruner-29469600-nnnf9   Successfully assigned openshift-image-registry/image-pruner-29469600-nnnf9 to drrms17.drocp.mcxcdp.com
+168m        Normal    AddedInterface         pod/image-pruner-29469600-nnnf9   Add eth0 [10.9.16.16/23] from openshift-sdn
+168m        Normal    Pulled                 pod/image-pruner-29469600-nnnf9   Container image "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9babc613a3506e73e66624757bfda530a899f981c80ffbc1bc8aebbd3a09a8a9" already present on machine
+168m        Normal    Created                pod/image-pruner-29469600-nnnf9   Created container: image-pruner
+168m        Normal    Started                pod/image-pruner-29469600-nnnf9   Started container image-pruner
+168m        Normal    SuccessfulCreate       job/image-pruner-29469600         Created pod: image-pruner-29469600-nnnf9
+158m        Warning   BackoffLimitExceeded   job/image-pruner-29469600         Job has reached the specified backoff limit
+168m        Normal    SuccessfulCreate       cronjob/image-pruner              Created job image-pruner-29469600
+158m        Normal    SawCompletedJob        cronjob/image-pruner              Saw completed job: image-pruner-29469600, status: Failed
+[root@dransible ~]# oc get po
+NAME                                                     READY   STATUS    RESTARTS   AGE
+alertmanager-main-0                                      6/6     Running   6          35d
+alertmanager-main-1                                      6/6     Running   6          35d
+cluster-monitoring-operator-6884d6b98b-6mf8z             1/1     Running   0          43d
+kube-state-metrics-85f7979d56-6f7x5                      3/3     Running   3          35d
+metrics-server-cb47b9f97-7xdb2                           1/1     Running   0          22h
+metrics-server-cb47b9f97-c4c8p                           1/1     Running   0          22h
+monitoring-plugin-585b5d6d76-t9htk                       1/1     Running   1          35d
+monitoring-plugin-585b5d6d76-wlvpq                       1/1     Running   1          35d
+node-exporter-44glq                                      2/2     Running   12         43d
+node-exporter-5wxlx                                      2/2     Running   12         43d
+node-exporter-7bgh9                                      2/2     Running   2          43d
+node-exporter-9wwl7                                      2/2     Running   14         43d
+node-exporter-cpzkm                                      2/2     Running   2          43d
+node-exporter-dhdjl                                      2/2     Running   12         43d
+node-exporter-jdjtv                                      2/2     Running   14         43d
+node-exporter-jh4cf                                      2/2     Running   12         43d
+node-exporter-km8p9                                      2/2     Running   2          43d
+node-exporter-nxtw2                                      2/2     Running   14         43d
+node-exporter-p7ssj                                      2/2     Running   14         43d
+node-exporter-pk7ff                                      2/2     Running   14         43d
+node-exporter-r4pdq                                      2/2     Running   14         43d
+node-exporter-v4v64                                      2/2     Running   12         43d
+node-exporter-vqq2n                                      2/2     Running   14         43d
+node-exporter-x9l8k                                      2/2     Running   14         43d
+node-exporter-zhhtb                                      2/2     Running   14         43d
+openshift-state-metrics-9bc49d477-57qrk                  3/3     Running   3          35d
+prometheus-k8s-0                                         6/6     Running   6          35d
+prometheus-k8s-1                                         6/6     Running   6          35d
+prometheus-operator-admission-webhook-6679bbd885-jf8hr   1/1     Running   1          35d
+prometheus-operator-admission-webhook-6679bbd885-vkkhp   1/1     Running   1          35d
+prometheus-operator-c9b6bdd65-hmtsc                      2/2     Running   0          43d
+thanos-querier-7ccf5c67fc-q4wdk                          6/6     Running   6          35d
+thanos-querier-7ccf5c67fc-ztjmq                          6/6     Running   6          35d
+[root@dransible ~]# oc get po -A |grep -i image-pruner
+openshift-image-registry                           image-pruner-29469600-nnnf9                                 0/1     Error                    0                   173m
+[root@dransible ~]# #oc logs image-pruner-29469600-nnnf9 -n openshift-image-registry
+[root@dransible ~]# oc logs image-pruner-29469600-nnnf9 -n openshift-image-registry
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #1 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #2 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #3 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #4 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #5 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+[root@dransible ~]# oc describe po image-pruner-29469600-nnnf9 -n openshift-image-registry
+Name:                 image-pruner-29469600-nnnf9
+Namespace:            openshift-image-registry
+Priority:             2000000000
+Priority Class Name:  system-cluster-critical
+Service Account:      pruner
+Node:                 drrms17.drocp.mcxcdp.com/192.168.72.215
+Start Time:           Mon, 12 Jan 2026 05:30:00 +0530
+Labels:               batch.kubernetes.io/controller-uid=ed801558-ab00-484c-b162-596c4ea6d3f6
+                      batch.kubernetes.io/job-name=image-pruner-29469600
+                      controller-uid=ed801558-ab00-484c-b162-596c4ea6d3f6
+                      job-name=image-pruner-29469600
+Annotations:          k8s.v1.cni.cncf.io/network-status:
+                        [{
+                            "name": "openshift-sdn",
+                            "interface": "eth0",
+                            "ips": [
+                                "10.9.16.16"
+                            ],
+                            "default": true,
+                            "dns": {}
+                        }]
+                      openshift.io/scc: restricted-v2
+                      seccomp.security.alpha.kubernetes.io/pod: runtime/default
+Status:               Failed
+SeccompProfile:       RuntimeDefault
+IP:                   10.9.16.16
+IPs:
+  IP:           10.9.16.16
+Controlled By:  Job/image-pruner-29469600
+Containers:
+  image-pruner:
+    Container ID:  cri-o://f31ff7cae022a9f08aeba828f9162d1bdf1bd5a7383de67d1440a3709ad83730
+    Image:         quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9babc613a3506e73e66624757bfda530a899f981c80ffbc1bc8aebbd3a09a8a9
+    Image ID:      quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9babc613a3506e73e66624757bfda530a899f981c80ffbc1bc8aebbd3a09a8a9
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      /bin/sh
+    Args:
+      -c
+      set -eu
+      "$@" && exit
+      for i in 1 2 3 4 5; do
+        echo "attempt #$i has failed (exit code $?), going to make another attempt..." >&2
+        sleep $(($i * 30))
+        "$@" && break  # this is the last command of the script, so its last failure will be exit code of the script
+      done
+
+      arg0
+      oc
+      adm
+      prune
+      images
+      --confirm=true
+      --certificate-authority=/var/run/configmaps/serviceca/service-ca.crt
+      --keep-tag-revisions=3
+      --keep-younger-than=60m
+      --ignore-invalid-refs=true
+      --loglevel=1
+      --prune-registry=true
+      --registry-url=https://image-registry.openshift-image-registry.svc:5000
+    State:      Terminated
+      Reason:   Error
+      Message:  Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #1 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #2 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #3 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #4 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+attempt #5 has failed (exit code 1), going to make another attempt...
+Unable to connect to the server: dial tcp 10.10.0.1:443: i/o timeout
+
+      Exit Code:    1
+      Started:      Mon, 12 Jan 2026 05:30:02 +0530
+      Finished:     Mon, 12 Jan 2026 05:40:32 +0530
+    Ready:          False
+    Restart Count:  0
+    Requests:
+      cpu:        100m
+      memory:     256Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/configmaps/serviceca from serviceca (ro)
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-bn8h5 (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   False
+  Initialized                 True
+  Ready                       False
+  ContainersReady             False
+  PodScheduled                True
+Volumes:
+  serviceca:
+    Type:      ConfigMap (a volume populated by a ConfigMap)
+    Name:      serviceca
+    Optional:  false
+  kube-api-access-bn8h5:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+    ConfigMapName:           openshift-service-ca.crt
+    ConfigMapOptional:       <nil>
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/memory-pressure:NoSchedule op=Exists
+                             node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason          Age   From               Message
+  ----    ------          ----  ----               -------
+  Normal  Scheduled       174m  default-scheduler  Successfully assigned openshift-image-registry/image-pruner-29469600-nnnf9 to drrms17.drocp.mcxcdp.com
+  Normal  AddedInterface  174m  multus             Add eth0 [10.9.16.16/23] from openshift-sdn
+  Normal  Pulled          174m  kubelet            Container image "quay.io/openshift-release-dev/ocp-v4.0-art-dev@sha256:9babc613a3506e73e66624757bfda530a899f981c80ffbc1bc8aebbd3a09a8a9" already present on machine
+  Normal  Created         174m  kubelet            Created container: image-pruner
+  Normal  Started         174m  kubelet            Started container image-pruner
+[root@dransible ~]# #oc logs image-pruner-29469600-nnnf9 -n openshift-image-registry
+[root@dransible ~]# oc project openshift-image-registry
+Now using project "openshift-image-registry" on server "https://api.drocp.mcxcdp.com:6443".
+[root@dransible ~]# oc get svc
+NAME                      TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)     AGE
+image-registry            ClusterIP   10.10.73.203   <none>        5000/TCP    3y197d
+image-registry-operator   ClusterIP   None           <none>        60000/TCP   3y199d
+[root@dransible ~]# oc get all -A |grep -i "10.10.0.1"
+Warning: apps.openshift.io/v1 DeploymentConfig is deprecated in v4.14+, unavailable in v4.10000+
+default                                            service/kubernetes                                             ClusterIP      10.10.0.1       <none>                                 443/TCP                                                                                     3y199d
+openshift-dns                                      service/dns-default                                            ClusterIP      10.10.0.10      <none>                                 53/UDP,53/TCP,9154/TCP                                                                      3y199d
+[root@dransible ~]# oc get endpoints
+NAME                      ENDPOINTS                                      AGE
+image-registry            10.8.12.7:5000,10.8.16.5:5000,10.9.10.8:5000   3y197d
+image-registry-operator   10.9.0.34:60000                                3y199d
+[root@dransible ~]# oc get endpoints -n default
+NAME         ENDPOINTS                                                     AGE
+kubernetes   192.168.72.140:6443,192.168.72.141:6443,192.168.72.142:6443   3y199d
+[root@dransible ~]# oc get co kube-apiserver
+NAME             VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+kube-apiserver   4.16.45   True        False         False      3y199d
+[root@dransible ~]# oc projetcs |grep -i kube-apiserver
+error: unknown command "projetcs" for "oc"
+
+Did you mean this?
+        project
+        projects
+[root@dransible ~]# oc projects |grep -i kube-apiserver
+    openshift-kube-apiserver
+    openshift-kube-apiserver-operator
+[root@dransible ~]# oc get po -n openshift-kube-apiserver
+NAME                                            READY   STATUS      RESTARTS   AGE
+installer-830-drmas11.drocp.mcxcdp.com          0/1     Completed   0          3d6h
+installer-830-drmas12.drocp.mcxcdp.com          0/1     Completed   0          3d6h
+installer-830-drmas13.drocp.mcxcdp.com          0/1     Completed   0          3d6h
+installer-831-drmas11.drocp.mcxcdp.com          0/1     Completed   0          42h
+installer-831-drmas12.drocp.mcxcdp.com          0/1     Completed   0          42h
+installer-831-drmas13.drocp.mcxcdp.com          0/1     Completed   0          42h
+installer-832-drmas11.drocp.mcxcdp.com          0/1     Completed   0          29h
+installer-832-drmas12.drocp.mcxcdp.com          0/1     Completed   0          30h
+installer-832-drmas13.drocp.mcxcdp.com          0/1     Completed   0          30h
+installer-833-drmas11.drocp.mcxcdp.com          0/1     Completed   0          29h
+installer-833-drmas12.drocp.mcxcdp.com          0/1     Completed   0          29h
+installer-833-drmas13.drocp.mcxcdp.com          0/1     Completed   0          29h
+installer-834-drmas11.drocp.mcxcdp.com          0/1     Completed   0          29h
+installer-834-drmas12.drocp.mcxcdp.com          0/1     Completed   0          29h
+installer-834-drmas13.drocp.mcxcdp.com          0/1     Completed   0          29h
+kube-apiserver-drmas11.drocp.mcxcdp.com         5/5     Running     0          29h
+kube-apiserver-drmas12.drocp.mcxcdp.com         5/5     Running     0          29h
+kube-apiserver-drmas13.drocp.mcxcdp.com         5/5     Running     0          29h
+kube-apiserver-guard-drmas11.drocp.mcxcdp.com   1/1     Running     0          43d
+kube-apiserver-guard-drmas12.drocp.mcxcdp.com   1/1     Running     0          43d
+kube-apiserver-guard-drmas13.drocp.mcxcdp.com   1/1     Running     0          43d
+revision-pruner-830-drmas11.drocp.mcxcdp.com    0/1     Completed   0          3d6h
+revision-pruner-830-drmas12.drocp.mcxcdp.com    0/1     Completed   0          3d6h
+revision-pruner-830-drmas13.drocp.mcxcdp.com    0/1     Completed   0          3d6h
+revision-pruner-831-drmas11.drocp.mcxcdp.com    0/1     Completed   0          42h
+revision-pruner-831-drmas12.drocp.mcxcdp.com    0/1     Completed   0          42h
+revision-pruner-831-drmas13.drocp.mcxcdp.com    0/1     Completed   0          42h
+revision-pruner-832-drmas11.drocp.mcxcdp.com    0/1     Completed   0          30h
+revision-pruner-832-drmas12.drocp.mcxcdp.com    0/1     Completed   0          30h
+revision-pruner-832-drmas13.drocp.mcxcdp.com    0/1     Completed   0          30h
+revision-pruner-833-drmas11.drocp.mcxcdp.com    0/1     Completed   0          29h
+revision-pruner-833-drmas12.drocp.mcxcdp.com    0/1     Completed   0          29h
+revision-pruner-833-drmas13.drocp.mcxcdp.com    0/1     Completed   0          29h
+revision-pruner-834-drmas11.drocp.mcxcdp.com    0/1     Completed   0          29h
+revision-pruner-834-drmas12.drocp.mcxcdp.com    0/1     Completed   0          29h
+revision-pruner-834-drmas13.drocp.mcxcdp.com    0/1     Completed   0          29h
+[root@dransible ~]# oc get po -n openshift-kube-apiserver-operator
+NAME                                       READY   STATUS    RESTARTS   AGE
+kube-apiserver-operator-5946b4f5f8-csrhj   1/1     Running   0          43d
+
+
+
+
+
+
+
+[root@dransible ~]#oc create job --from=cronjob/image-pruner image-pruner-manual-$(date +%s) -n openshift-image-registry
+job.batch/image-pruner-manual-1768188665 created

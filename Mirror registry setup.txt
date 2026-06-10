@@ -1,0 +1,324 @@
+********Create Mirror Registry ==> mirror VM******** 
+>> Set hostname , Install required packages & register server.
+ hostnamectl set-hostname mirror.ocp.lab.net
+ yum  install -y podman buildah skopeo runc conmon wget jq
+ subscription-manager register
+
+>> Create Directory & download,extract & install  mirror registry tar file. 
+ mkdir -p mirror-registry-pre-req
+ cd mirror-registry-pre-req
+ wget https://mirror.openshift.com/pub/openshift-v4/clients/mirror-registry/1.3.11/mirror-registry.tar.gz
+ tar -xvf mirror-registry.tar.gz
+# ./mirror-registry install --quayHostname islregistry.islocp.mcxcdp.com --initPassword Mcx@1234 --quayRoot /ocpregistry/ --quayStorage /ocpregistry/quay-storage  --initUser admin 
+
+>> Download pull-secret from url https://console.redhat.com/openshift/install & convert it into json. 
+ cat pull-secret.txt | jq > pull-secret.json
+
+>> Generate the base64-encoded user name and password or token for your mirror registry 
+ echo -n 'admin:shiva@123' | base64 -w0
+ echo -n 'init:Mcx@1234' | base64 -w0
+
+>> Edit the JSON file and add a section that describes your registry to it
+    "auths": {
+    "<mirror_registry>": {
+    "auth": "<credentials>",
+    }
+    } 
+>> Login to Quay Mirror Registrt using the user admin	
+  podman login -u admin --authfile pull-secret.json mirror.ocp.testlab.corp:8443
+  podman login -u init --authfile /root/pull-secret.json islregistry.islocp.mcxcdp.com:8443
+
+>> Copy the rootCA.pem file to /etc/pki/ca-trust/source/anchors/ and run update-ca-trust
+  
+"https://islregistry.islocp.mcxcdp.com:8443/health/instance"}
+
+
+
+
+  ls
+  quay-config quay-rootCA quay-storage
+  cd quay-rootCA
+  cp rootCA.pem /etc/pki/ca-trust/source/anchors/
+  update-ca-trust
+  
+>> Copy secrets to ./docker directory. 
+ cat pull-secret.json > /root/.docker/config.json
+
+>> Set the required environment variables 
+  cat ~/.bashrc
+  # .bashrc
+  # User specific aliases and functions
+  alias rm='rm -i'
+  alias cp='cp -i'
+  alias mv='mv -i'
+  # Source global definitions
+  if [ -f /etc/bashrc ]; then
+  . /etc/bashrc
+  fi
+  export REG_CREDS=/root/.docker/config.json
+
+>> Download openshift-client  
+wget https://mirror.openshift.com/pub/openshift-v4/x86_64/clients/ocp/4.14.43/openshift-client-linux-4.14.43.tar.gz
+tar -xvf openshift-client-linux-4.14.43.tar.gz -C /usr/local/bin/
+
+rm -rf /usr/local/bin/README.md  
+
+>> Download oc-mirror   
+wget https://mirror.openshift.com/pub/openshift-v4/x86_64/clients/ocp/stable/oc-mirror.tar.gz
+tar -xvf oc-mirror.tar.gz -C /usr/local/bin/
+chown root:root /usr/local/bin/oc-mirror
+chmod 755 /usr/local/bin/oc-mirror
+
+
+
+
+[root@islregistry ocp-prereq]# wget https://mirror.openshift.com/pub/openshift-v4/x86_64/clients/ocp/stable/oc-mirror.tar.gz
+--2025-05-25 00:27:17--  https://mirror.openshift.com/pub/openshift-v4/x86_64/clients/ocp/stable/oc-mirror.tar.gz
+Connecting to 192.168.22.100:8080... connected.
+Proxy request sent, awaiting response... 200 OK
+Length: 78185807 (75M) [application/x-tar]
+Saving to: ‘oc-mirror.tar.gz’
+
+oc-mirror.tar.gz                          100%[=====================================================================================>]  74.56M  13.7MB/s    in 5.7s
+
+2025-05-25 00:27:24 (13.1 MB/s) - ‘oc-mirror.tar.gz’ saved [78185807/78185807]
+
+[root@islregistry ocp-prereq]# ls -lrt
+total 76356
+-rw-r--r-- 1 root root 78185807 May 16 20:31 oc-mirror.tar.gz
+[root@islregistry ocp-prereq]# tar -xvf oc-mirror.tar.gz -C /usr/local/bin/
+oc-mirror
+[root@islregistry ocp-prereq]# chown root:root /usr/local/bin/oc-mirror
+[root@islregistry ocp-prereq]# chmod 755 /usr/local/bin/oc-mirror
+[root@islregistry ocp-prereq]#
+[root@islregistry ocp-prereq]#
+
+
+>> Create imageset-config for mirroring images of OCP version
+[root@mirror ~]# cd ocp-4.14/
+[root@mirror ocp-4.14]# ls -lrt
+total 204
+-rw-r--r--. 1 root root    739 Apr 13 09:46 imageset-config.yaml
+-rw-r--r--. 1 root root 203754 Apr 13 10:26 mirroroutput-23-03-2025.log
+drwxr-xr-x. 4 root root     47 Apr 13 10:26 oc-mirror-workspace
+
+Example:
+[root@mirror ocp-4.14]# cat imageset-config.yaml
+kind: ImageSetConfiguration
+apiVersion: mirror.openshift.io/v1alpha2
+storageConfig:
+  registry:
+    imageURL: mirror.ocp.testlab.corp:8443/mirror/oc-mirror-metadata
+    skipTLS: false
+mirror:
+  platform:
+    channels:
+    - name: stable-4.14
+      minVersion: 4.14.43
+      maxVersion: 4.14.43
+      type: ocp
+  operators:
+  - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.14
+    packages:
+    - name: "cluster-logging"
+      channels:
+      - name: "stable"
+        minVersion: "5.8.15"
+  additionalImages:
+  - name: registry.redhat.io/ubi8/ubi:latest
+  - name: registry.redhat.io/ubi9/ubi:latest
+  - name: registry.redhat.io/rhel9/support-tools:latest
+  - name: registry.redhat.io/rhel8/support-tools:latest
+  helm: {}
+
+[root@mirror ocp-4.14]#
+
+>> List operators in index 
+oc mirror list operators --catalog=registry.redhat.io/redhat/redhat-operator-index:v4.14
+
+Check perticular operator version.
+oc-mirror list operators --catalog=registry.redhat.io/redhat/redhat-operator-index:v4.15 --package=loki-operator --channel=stable-6.1
+oc-mirror list operators --catalog=registry.redhat.io/redhat/redhat-operator-index:v4.14 |grep logging
+
+
+Define the oprator name, channel and version in imageset-config file that is previously created
+
+Start Mirroring OCP 4.14.43
+nohup oc-mirror --config=imageset-config.yaml docker://mirror.ocp.testlab.corp:8443 --dest-skip-tls --continue-on-error --ignore-history --skip-pruning --skip-missing --skip-metadata-check > mirroroutput-23-03-2025.log 2>&1 &
+
+nohup oc-mirror --config=imageset-config.yaml docker://islregistry.islocp.mcxcdp.com:8443 --dest-skip-tls --continue-on-error --ignore-history --skip-pruning --skip-missing --skip-metadata-check > mirroroutput-25-05-2025.log 2>&1 &
+
+============================================================================================
+***********On Bastion************
+Install the bind, haproxy and httpd package.
+yum install bind -y
+yum install haproxy -y
+yum install httpd -y
+
+Configure the dns server
+===named.conf==============================
+
+
+[root@bastion ocp-installer]# cd /ocp/
+[root@bastion ocp]# ls -lrt
+total 4
+-rw-r--r--. 1 root root 2782 Apr 13 11:04 install-config.yaml
+
+cp install-config.yaml /root/ocp-installer/
+
+[root@bastion ocp]# cat /root/ocp-installer/install-config.yaml
+apiVersion: v1
+baseDomain: testlab.corp
+compute:
+- hyperthreading: Enabled
+  name: worker
+  replicas: 0
+controlPlane:
+  hyperthreading: Enabled
+  name: master
+  replicas: 3
+metadata:
+  name: ocp
+networking:
+  clusterNetwork:
+  - cidr: 10.136.0.0/14
+    hostPrefix: 24
+  networkType: OVNKubernetes
+  serviceNetwork:
+  - 172.40.0.0/16
+platform:
+  none: {}
+fips: false
+pullSecret: '{"auths":{"mirror.ocp.testlab.corp:8443":{"auth":"YWRtaW46c2hpdmFAMTIz"}}}'
+sshKey: 'ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDJVunMW6Dg38I+uXkH5zUqAcFK7jWy04LfsE3KGmQdxxyAND9syIYT62Usem2Bg7doUwCKQjEv3Ly+FFn35042RnGvRTkvf0/h/1GMwJv+gsYSP8dHPF7xUsyD2JgjaMQYv8EhHpLWZIrUHK3MjzZekO+VsNsLIzd4puvGrasbi3KjSk5wb37o5TvMsAGbZrkClIJn8HRwsM211JXCMzAe/a+g4gkxOIw3s3p5AtefxQScf4mkJ9nlFqgnAvpK8+kfcDMmB1lznY+mcTNc+xGfuXo1/V6wL557I6Qu6GsRYvIhhqqso9KXjvoRB/q+sk22wBjpKinfHCAzvhkasON3sA9Yi2XpeYQE4B61UXfmJl3s5i2FKqpDEfBYyDtbYSzCS23b2WAeL+o0dGBvK89e/Z0l7gYo5fQkp2VNfh16In2Td53GH0ojd0s5wISAB1r3bAd9f8Xwmg7+t4Z6D8dHTQ57h5I3z/q32+xd9zEkDKIHzygvKheTKsW/8NUMUuM= root@bastion.ocp.testlab.corp'
+additionalTrustBundle: |
+ -----BEGIN CERTIFICATE-----
+ MIID6zCCAtOgAwIBAgIUS/6L6bm7e5SGbCeTvB1mqZwyE2QwDQYJKoZIhvcNAQEL
+ BQAwcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAlZBMREwDwYDVQQHDAhOZXcgWW9y
+ azENMAsGA1UECgwEUXVheTERMA8GA1UECwwIRGl2aXNpb24xIDAeBgNVBAMMF21p
+ cnJvci5vY3AudGVzdGxhYi5jb3JwMB4XDTI1MDQxMzAzMjYzNloXDTI4MDIwMTAz
+ MjYzNlowcTELMAkGA1UEBhMCVVMxCzAJBgNVBAgMAlZBMREwDwYDVQQHDAhOZXcg
+ WW9yazENMAsGA1UECgwEUXVheTERMA8GA1UECwwIRGl2aXNpb24xIDAeBgNVBAMM
+ F21pcnJvci5vY3AudGVzdGxhYi5jb3JwMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A
+ MIIBCgKCAQEAxmL8clzvfVNz9nJfbxVnXFtnvAW4oYl5hY1eNsl16hXvHInMnwe5
+ QxBYHsuHi7RAmxZ7hK/lmZROlxHnhUCbfzl7SeENnaTJb2Uo0EdeVMOHFdxsl9xq
+ nHnju80J4hzI14ZV04K2U3NRGcQJN5JOq9KY1k/KQl9YSaxbBLgPQVG97ZdOhvGh
+ j76RziufiY5521t+iQIqthGCYi9gRw0gxUus0JL2BoBkL3yOCaj3XTQYtODm9yrb
+ iZNce+byzcEOFAzfpjyy3LRBbfOnpCd5YOqi69gs8QFZi36/ZQ6oUpGeS5RBrz37
+ Rttky0KKcW10xfTdTGRuMjl9b3FQCOrL2QIDAQABo3sweTALBgNVHQ8EBAMCAuQw
+ EwYDVR0lBAwwCgYIKwYBBQUHAwEwIgYDVR0RBBswGYIXbWlycm9yLm9jcC50ZXN0
+ bGFiLmNvcnAwEgYDVR0TAQH/BAgwBgEB/wIBATAdBgNVHQ4EFgQUZsEJdY18R2E5
+ Wz/oLIoFHXtmKSIwDQYJKoZIhvcNAQELBQADggEBABEoN6vroimslIgZmlR6BDWN
+ 57b/h6qMTX31JXzulhYDqOBzPfWG88YVMtwrniQ6xJZcUe46OErZR4c44qppFyfC
+ 54Zu8PCnNLtjwprydp/S9PJE1MvUIB0n2RjiJnpj/EY0gqicPg0d8ftyxNUz5neU
+ nlKe2kNxQvKHaJDyvmd2jxh6CJKo6UPBiwRMsPEhickXjXiVKryjlXNj0aU09/Nl
+ tbEEcpyOmwpR5MHyLDiBghPuvKYVz59uThoZM+fSt/aswKGb/KtOORtnpTWlgHiQ
+ RN9xX7KG3SjeN89ptUwZm84WgS35x90aszd0BAtqIct7IOZGetustxdUbabRXzM=
+ -----END CERTIFICATE-----
+imageContentSources:
+- mirrors:
+  - mirror.ocp.testlab.corp:8443/ocp4/openshfit4
+  source: quay.io/openshift-release-dev/ocp-release
+- mirrors:
+  - mirror.ocp.testlab.corp:8443/ocp4/openshfit4
+  source: quay.io/openshift-release-dev/ocp-v4.0-art-dev
+  
+Note:
+update the pull-secret, sshKey,additionalTrustBundle and imageContentSources field as per requrement
+For pull-secret value refer the priviously created pull-secret.json file
+For sshKey == copy the ssh public key from bastion node
+For additionalTrustBundle == copy the value of rootCA.pem from mirror-registry server
+For imageContentSources == copy the value from oc-mirror-workspace/result-xx/imageContentSources file   
+
+[root@bastion ocp]#
+
+openshift-install create manifests --dir /ocp/
+openshift-install create ignition-configs --dir /ocp/
+
+[root@bastion ocp]# ls -lrt
+total 280
+drwxr-x---. 2 root root     50 Apr 13 11:05 auth
+-rw-r-----. 1 root root   1718 Apr 13 11:05 master.ign
+-rw-r-----. 1 root root   1718 Apr 13 11:05 worker.ign
+-rw-r-----. 1 root root 271518 Apr 13 11:05 bootstrap.ign
+-rw-r-----. 1 root root     94 Apr 13 11:05 metadata.json
+[root@bastion ocp]#
+
+[root@bastion ocp]# cp bootstrap.ign master.ign /var/www/html/
+bootstrap.ign  master.ign     worker.ign
+[root@bastion ocp]# cp bootstrap.ign master.ign /var/www/html/
+cp: overwrite '/var/www/html/bootstrap.ign'? y
+cp: overwrite '/var/www/html/master.ign'? y
+[root@bastion ocp]#
+
+[root@bastion ocp]# systemctl restart  httpd
+===================================================
+Create Bootstrap Node & copy bootstrap.ign from bastion where we created ogn files.
+
+coreos-installer install --copy-network --ignition-url=http://192.168.199.160:8080/bootstrap.ign /dev/sda --insecure-ignition
+
+Create Master Node  & copy master.ign from bastion node.
+coreos-installer install --copy-network --ignition-url=http://192.168.199.160:8080/master.ign /dev/sda --insecure-ignition
+
+
+====================================================================
+wait for 1 hours if there node is not ready then check and approve the certificate.
+
+oc get csr -o name | xargs oc adm certificate approve
+
+=======================================================
+Patch the Operator Hub for disconnected environment 
+
+oc patch OperatorHub cluster --type json -p '[{"op": "add", "path": "/spec/disableAllDefaultSources", "value": true}]'
+
+oc image mirror registry.redhat.io/redhat/redhat-operator-index:v4.14 mirror.ocp.testlab.corp:8443/redhat/redhat-operatorindex:v4.14
+oc image mirror registry.redhat.io/redhat/certified-operator-index:v4.14 mirror.ocp.testlab.corp:8443/redhat/certified-operatorindex:v4.14
+
+
+===============================================================================================================================================
+For ocp upgrade
+
+create a folder and make imageset-config file with given below configuration
+mkdir ocp-4.16-upgrade
+cd ocp-4.16-upgrade
+vi imageset-config.yaml
+=============================================================================
+kind: ImageSetConfiguration
+apiVersion: mirror.openshift.io/v1alpha2
+storageConfig:
+  registry:
+    imageURL: mirror.ocp.testlab.corp:8443/ocp4
+    skipTLS: false
+mirror:
+  platform:
+    channels:
+    - name: stable-4.16
+      minVersion: 4.16.37
+      maxVersion: 4.16.37
+      shortestPath: true
+  operators:
+  - catalog: registry.redhat.io/redhat/redhat-operator-index:v4.16
+    packages:
+    - name: "compliance-operator"
+      channels:
+      - name: "stable"
+        minVersion: "1.6.2"
+  additionalImages:
+  - name: registry.redhat.io/ubi8/ubi:latest
+  - name: registry.redhat.io/ubi9/ubi:latest
+  - name: registry.redhat.io/rhel9/support-tools:latest
+  - name: registry.redhat.io/rhel8/support-tools:latest
+  helm: {}
+============================================================================
+mirror the image for new version
+
+nohup oc-mirror --config=imageset-config.yaml docker://mirror.ocp.testlab.corp:8443 --dest-skip-tls --continue-on-error --ignore-history --skip-pruning --skip-missing --skip-metadata-check > mirroroutput-23-03-2025.log 2>&1 &
+==========
+When mirroring completed . 
+
+
+
+
+oc adm upgrade --to-image=mirror.ocp.testlab.corp:8443/openshift/release-images@sha256:c770c1a6f546e4b730490ad9cc366fb2e0596c470aa295589f1ca9d80784f0c9 --allow-explicit-upgrade=true
+
+oc adm upgrade --to-image=mirror.ocp.testlab.corp:8443/openshift/release-images@sha256:fc702dee694fbf3179ecff9b933a6baea6579b291eea13523330954972c126ef --allow-explicit-upgrade=true

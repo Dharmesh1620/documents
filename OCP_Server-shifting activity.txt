@@ -1,0 +1,68 @@
+Etcd backup
+
+oc debug node/dcmas11.dcocp.mcxcdp.com
+chroot /host
+sudo -E  mount -t nfs 192.168.62.200:CDPDCBACKUP  /home/core/backup/
+/usr/local/bin/cluster-backup.sh /home/core/backup/
+sudo -i 
+
+Find below steps prepared & suggest if needs to add anything.
+
+===================================================
+
+1. Get Node Details
+
+Identify the node plan to move:
+
+# oc get nodes 
+```
+2. Cordon the Node (Mark Unschedulable)
+
+# oc adm cordon <node-name>
+
+3. Verify:
+
+# oc get nodes
+
+The node should show `SchedulingDisabled`.
+
+4. Drain the Node
+
+oc adm drain <node-name> --ignore-daemonsets --delete-emptydir-data --force
+
+**Shutdown and Physically Move the Node**
+
+Post-Move Steps
+
+1. Check status:
+
+# oc get nodes ==> Wait for it returning to `Ready`.
+
+>  If the node does not rejoin:
+
+* Check network/DNS settings.
+* Verify `kubelet` and `crio` are running on the node.
+
+2. Uncordon the Node
+
+Allow workloads to be scheduled on it again:
+
+# oc adm uncordon <node-name>
+
+
+3. Verify:
+
+# oc get nodes
+
+The `SchedulingDisabled` flag should be cleared.
+
+Post-Move Validation Check Node and Pod Health
+
+oc get nodes
+oc get pods -A -o wide
+
+====================================================================
+
+Regards,
+Prashant Jadhav
+Onsite Red Hat Consultant

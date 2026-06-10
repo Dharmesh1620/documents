@@ -1,0 +1,450 @@
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   True        False         False      28d
+baremetal                                  4.18.30   True        False         False      3y326d
+cloud-controller-manager                   4.18.30   True        False         False      3y326d
+cloud-credential                           4.18.30   True        False         False      3y326d
+cluster-autoscaler                         4.18.30   True        False         False      3y326d
+config-operator                            4.18.30   True        False         False      3y326d
+console                                    4.18.30   True        False         False      28d
+control-plane-machine-set                  4.18.30   True        False         False      2y294d
+csi-snapshot-controller                    4.18.30   True        False         False      3y7d
+dns                                        4.18.30   True        False         False      3y326d
+etcd                                       4.18.30   True        False         False      3y326d
+image-registry                             4.18.30   True        False         False      450d
+ingress                                    4.18.30   True        False         False      65d
+insights                                   4.18.30   True        False         False      3y326d
+kube-apiserver                             4.18.30   True        False         False      3y326d
+kube-controller-manager                    4.18.30   True        False         False      3y326d
+kube-scheduler                             4.18.30   True        False         False      3y326d
+kube-storage-version-migrator              4.18.30   True        False         False      65d
+machine-api                                4.18.30   True        False         False      3y326d
+machine-approver                           4.18.30   True        False         False      3y326d
+machine-config                             4.18.30   True        False         False      181d
+marketplace                                4.18.30   True        False         False      3y326d
+monitoring                                 4.18.30   True        False         False      65d
+network                                    4.18.30   True        False         False      3y326d
+node-tuning                                4.18.30   True        False         False      58d
+olm                                        4.18.30   True        False         False      65d
+openshift-apiserver                        4.18.30   True        False         False      49d
+openshift-controller-manager               4.18.30   True        False         False      2y294d
+openshift-samples                          4.18.30   True        False         False      170d
+operator-lifecycle-manager                 4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-catalog         4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-packageserver   4.18.30   True        False         False      65d
+service-ca                                 4.18.30   True        False         False      3y326d
+storage                                    4.18.30   True        False         False      3y326d
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get mcp
+NAME     CONFIG                                             UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
+master   rendered-master-0e10a2b17276d3e331f7ec6c8a6080ea   True      False      False      3              3                   3                     0                      3y326d
+worker   rendered-worker-64a773ecdebe09ee90ccdf0ab8256657   True      False      False      14             14                  14                    0                      3y326d
+[mcx-infra@dransible ~]$ oc get no
+NAME                        STATUS   ROLES                  AGE      VERSION
+drkafka1.drocp.mcxcdp.com   Ready    worker                 3y326d   v1.31.14
+drkafka2.drocp.mcxcdp.com   Ready    worker                 3y326d   v1.31.14
+drkafka3.drocp.mcxcdp.com   Ready    worker                 3y326d   v1.31.14
+drmas11.drocp.mcxcdp.com    Ready    control-plane,master   3y326d   v1.31.14
+drmas12.drocp.mcxcdp.com    Ready    control-plane,master   3y326d   v1.31.14
+drmas13.drocp.mcxcdp.com    Ready    control-plane,master   3y326d   v1.31.14
+drrms11.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms12.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms13.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms14.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms15.drocp.mcxcdp.com    Ready    worker                 491d     v1.31.14
+drrms16.drocp.mcxcdp.com    Ready    worker                 492d     v1.31.14
+drrms17.drocp.mcxcdp.com    Ready    worker                 232d     v1.31.14
+drrms21.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms22.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms23.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+drrms24.drocp.mcxcdp.com    Ready    worker                 3y326d   v1.31.14
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get secret router-certs-default -o yaml -n openshift-ingress | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=May 21 19:48:46 2024 GMT
+notAfter=May 21 19:48:47 2026 GMT
+issuer=CN = ingress-operator@1716320789
+subject=CN = *.apps.drocp.mcxcdp.com
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get secret router-ca -oyaml -n openshift-ingress-operator | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=May 21 19:46:28 2024 GMT
+notAfter=May 21 19:46:29 2026 GMT
+issuer=CN = ingress-operator@1716320789
+subject=CN = ingress-operator@1716320789
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc project openshift-ingress-operator
+Now using project "openshift-ingress-operator" on server "https://api.drocp.mcxcdp.com:6443".
+[mcx-infra@dransible ~]$ oc get secret
+NAME                               TYPE                                  DATA   AGE
+builder-dockercfg-lrgjr            kubernetes.io/dockercfg               1      3y326d
+builder-token-z4sl8                kubernetes.io/service-account-token   4      3y326d
+builder-token-zcrvr                kubernetes.io/service-account-token   4      3y326d
+default-dockercfg-qhvf9            kubernetes.io/dockercfg               1      3y326d
+default-token-rndwp                kubernetes.io/service-account-token   4      3y326d
+default-token-wjgvt                kubernetes.io/service-account-token   4      3y326d
+deployer-dockercfg-m6frt           kubernetes.io/dockercfg               1      3y326d
+deployer-token-pf6gp               kubernetes.io/service-account-token   4      3y326d
+deployer-token-s2fdj               kubernetes.io/service-account-token   4      3y326d
+ingress-operator-dockercfg-mpc6q   kubernetes.io/dockercfg               1      3y326d
+ingress-operator-token-kx25c       kubernetes.io/service-account-token   4      3y326d
+ingress-operator-token-mlqc6       kubernetes.io/service-account-token   4      3y326d
+metrics-tls                        kubernetes.io/tls                     2      3y326d
+router-ca                          kubernetes.io/tls                     2      727d
+[mcx-infra@dransible ~]$ pwd
+/home/mcx-infra
+[mcx-infra@dransible ~]$ oc get secret router-ca -oyaml > router-ca.yaml
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ cat router-ca.yaml
+apiVersion: v1
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURERENDQWZTZ0F3SUJBZ0lCQVRBTkJna3Foa2lHOXcwQkFRc0ZBREFtTVNRd0lnWURWUVFEREJ0cGJtZHkKWlhOekxXOXdaWEpoZEc5eVFERTNNVFl6TWpBM09Ea3dIaGNOTWpRd05USXhNVGswTmpJNFdoY05Nall3TlRJeApNVGswTmpJNVdqQW1NU1F3SWdZRFZRUUREQnRwYm1keVpYTnpMVzl3WlhKaGRHOXlRREUzTVRZek1qQTNPRGt3CmdnRWlNQTBHQ1NxR1NJYjNEUUVCQVFVQUE0SUJEd0F3Z2dFS0FvSUJBUURMc1VtdnMzRnV3aXVqL1VmMjRrQ0wKY1doRVkvNjNEb1NTMWh6ZXVkTUFscjY5WHhZY04ydnN3STFpVEVLSmxFNFVVcmtWZGVsTllodUs0VVlLVVJnSgpBQ2lyWWlEZjNoN3hCWDYrOFZpWktXTHdYZW01dXJ6UlRrUUVNVnZUN0I2UU9wQlg5NUZUd1N6eW9sSkNEZStJCnNERFBUNEx1UWpQODlNT1oxbzFrZzh6eExjRVI1TkVqNnhZeEJqRDhveXk5WUs1MmhaaDFpeEg4eUZaamRNbWsKY2lzLzFzTGJGTkJHRUh2K2ZEK3diUXRkY2NwZklxeDA3V1Y4bVNWWEM1U0ZsMDJNQ1Q0bWV4OWdveHc2UWJKNgp2NER4WWZvb0lDb1l3Q2xpTWFCV1NFQ3VoMnA3VkdtNmxzNUdvNjlpYitKNGh4WkptQmJQZjY1Y0JJQS9XaEhiCkFnTUJBQUdqUlRCRE1BNEdBMVVkRHdFQi93UUVBd0lDcERBU0JnTlZIUk1CQWY4RUNEQUdBUUgvQWdFQU1CMEcKQTFVZERnUVdCQlJsNnZVK1AvRmtkbWZ5L1JpN0UrZFlRMHN1d0RBTkJna3Foa2lHOXcwQkFRc0ZBQU9DQVFFQQpsaFAzWHh2cGtvYlArTDMxcjFDa29uYXVGSmUrczlNeFlvbGVJZlJ1L1ZzQkdGYkRrMFE2bTZJVWJKMUQ3blk4CmNUR0NmZ3FoeE5yZGx1QUg1MndBVkxhalN0dTBjWWhoZnZhdld1ZFIveFQ0R0w0TUJYZnVaQ1d3U0NrY2FVY1kKUTQyeGs4eDRSRmNLVDRBSzJrQXgzSUlYbUdlRHhTQnBWQ3RBUkMyZDI3SDhzUDI3WkNOZG5Wc0Q1M0ZobXpNeApFcXRkYVkzd1J2YlZad3daR1RLbHJRYVg4em9IbC9NT1dIQXdNcG5nZTNLWXBpOUNXY3M0bFhpZFJ1Qnd6YzAvCkJFRmx2UkJYTGQ1ZkpwSnRDQVBmWVdlczgrditHWjNqVm5YcU9ZZ0tOS3JCM3hrQVpWNVZvV2pQdk9zUWdBUDAKZVdweFBxaDVmZUFkL0owUzBQMHFsQT09Ci0tLS0tRU5EIENFUlRJRklDQVRFLS0tLS0K
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcFFJQkFBS0NBUUVBeTdGSnI3Tnhic0lyby8xSDl1SkFpM0ZvUkdQK3R3NkVrdFljM3JuVEFKYSt2VjhXCkhEZHI3TUNOWWt4Q2laUk9GRks1RlhYcFRXSWJpdUZHQ2xFWUNRQW9xMklnMzk0ZThRVit2dkZZbVNsaThGM3AKdWJxODBVNUVCREZiMCt3ZWtEcVFWL2VSVThFczhxSlNRZzN2aUxBd3owK0M3a0l6L1BURG1kYU5aSVBNOFMzQgpFZVRSSStzV01RWXcvS01zdldDdWRvV1lkWXNSL01oV1kzVEpwSElyUDliQzJ4VFFSaEI3L253L3NHMExYWEhLClh5S3NkTzFsZkprbFZ3dVVoWmROakFrK0puc2ZZS01jT2tHeWVyK0E4V0g2S0NBcUdNQXBZakdnVmtoQXJvZHEKZTFScHVwYk9ScU92WW0vaWVJY1dTWmdXejMrdVhBU0FQMW9SMndJREFRQUJBb0lCQVFDT3lYL0RDQUpMUnhmNgpoQkdQY25rV2h2QTFpUGRFY1l2anR1NVQvMlYzY3pUUVlUaUpuUnd0d2FrYXNDU3dkdUxwQWpnMllBcWtzVkpuClg1V09vOXc2YXY4WGJObG90VGR4YzQydTRsWmVQNUhZdDZ5aEF0TmIwZ2FCL2V2R09pNE9vczhPcTBBWHUwSDcKOEdmRFlDdDY0Uy9HRTVIUDNWNitRd0plOC9UMzhPQmpDRWxKNkxLdFNCZFdPdm5wcW5Ib28wMWN4bytPS0tUeAowL0FkZDFNWlQ0dlhybTFwMHBJWDhIWHY2WUJ3ZG5Oekp1TVhEQjN5OEpuRXFYeHUwRjF3ZFVPNWVKTFdIbjN6CitLcGxDSkhKOXRoaEpOVUtHVkFOSkwwVm9Kd09hVTZIZXRMeGt4QzFEakhtZ2g4ZVBwL1VuWDYzZUpLc3VOY1MKeDNDZG1QbFpBb0dCQU9BbXdWd1Q2R3YwcSszamNITWRwWFBJaE1KdnJuR0RqaWo5bS9tNVFLaUZxVHVwK1F6Wgp2dVg3bHEvZ3JZNnBYYjJqekdtQTJnV0RNZnpOWWJ1THVXelNjOGZuMnpJN0V5QnlqZzNZLzUrRjN2QXF4Nm1nCnJtUjhNVjRDdGNFN0ZvUkpQODJnTTl5WTN0NkdUN2VVR3Njd3lnUlRrSXpBVGN4Uk9YV3k1NW5GQW9HQkFPaWkKWFpINkM5eGlGRUNhTkFTeE5rNkFacXNVazZXTG5lMjVucVB0ZGFtdHZCaW5DSE5Sd0IvN3Z3NlRjWEVOTEZ2QQp4dG1wS3JlbnpPblJJN3laRHk5YmI5ekhJamIzd0xVY1BZSnVnUG5UNmNONmtvQkhjRE1kKzVJL3BwR1lNblh0CnZyYk40eDFKd2FrWjFqYUQ3UlRNV1E0MkJzVDl0TFpMcjU5N0l0Y2ZBb0dBQ1RsdkVhUDhGNTA5Q2hBbkM0VzMKemxqOUphZEU3WVQxYjdob0Y5SEkyR2FQdlZYVVd2UUhDQjNmYUtOOVlQYVZWZjJNcHZiWGdneVJIUTh5cTI0bgpsbFBlMGVZM3ZneHlVQTZHekFrWEUvQ0ZhU3JKaHJDSEhMbURxcE8vK1JDK2IzazROL1VVelVvNU9iMGJRTG5HCmxGWHNxbHJxQXZEVEFzcUE2OWdOOGVVQ2dZRUFtVGUzSVJuckRlK2JIeUZ3K1ZZdVNtM1BNUWFRYUF3WXJDWUIKRWo2bnJHVzg2USs2UlJtbXpHbm1ZQmRFTkExVkZlbFdEcTJZY1BXWHhMZjJMWlV4cHlNMS9kYzU5YklmdmlrbgphZXlXRGZWQWxYcjVXbnV5cmpnbEpTRys5MDJpam9GVGh0cjdwcUtaWm1LWjc3WGNSRUtDdFJWb1IvNUJNMytOCjRDQWR4a2tDZ1lFQTFwZXdlTjlaS052RHNKQ0hrVjVZT1lZOWw1dUNzUmNGOHpTOEQ2eGlhR1ljVFZxTU9GeHQKekp4VlBkMWdWUityODU3eHN1dWdyRDFRVE1CMy9ydkU1cDFUb0laR29xaFNOMTdZeEVZamVtR0Y0b1ZFV1NveQovd1ZsNWpqMUpnWnNzMzJvY2EreG5JckFwR2lSV25TMW1CZ2lBRHl6dTdnZEYyQ3M4YTlrMzlzPQotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+kind: Secret
+metadata:
+  creationTimestamp: "2024-05-21T19:46:29Z"
+  name: router-ca
+  namespace: openshift-ingress-operator
+  resourceVersion: "1261313563"
+  uid: a27bce8c-4e92-4c88-aca3-223572a22f88
+type: kubernetes.io/tls
+[mcx-infra@dransible ~]$ oc delete secret router-ca
+secret "router-ca" deleted
+[mcx-infra@dransible ~]$ oc get po
+NAME                                READY   STATUS    RESTARTS   AGE
+ingress-operator-765fd96c4d-454jf   2/2     Running   2          65d
+[mcx-infra@dransible ~]$ oc delete pod --all
+pod "ingress-operator-765fd96c4d-454jf" deleted
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get po
+NAME                                READY   STATUS    RESTARTS   AGE
+ingress-operator-765fd96c4d-8x682   2/2     Running   0          4s
+[mcx-infra@dransible ~]$ oc get secret router-ca
+NAME        TYPE                DATA   AGE
+router-ca   kubernetes.io/tls   2      14s
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get secret
+NAME                               TYPE                                  DATA   AGE
+builder-dockercfg-lrgjr            kubernetes.io/dockercfg               1      3y326d
+builder-token-z4sl8                kubernetes.io/service-account-token   4      3y326d
+builder-token-zcrvr                kubernetes.io/service-account-token   4      3y326d
+default-dockercfg-qhvf9            kubernetes.io/dockercfg               1      3y326d
+default-token-rndwp                kubernetes.io/service-account-token   4      3y326d
+default-token-wjgvt                kubernetes.io/service-account-token   4      3y326d
+deployer-dockercfg-m6frt           kubernetes.io/dockercfg               1      3y326d
+deployer-token-pf6gp               kubernetes.io/service-account-token   4      3y326d
+deployer-token-s2fdj               kubernetes.io/service-account-token   4      3y326d
+ingress-operator-dockercfg-mpc6q   kubernetes.io/dockercfg               1      3y326d
+ingress-operator-token-kx25c       kubernetes.io/service-account-token   4      3y326d
+ingress-operator-token-mlqc6       kubernetes.io/service-account-token   4      3y326d
+metrics-tls                        kubernetes.io/tls                     2      3y326d
+router-ca                          kubernetes.io/tls                     2      23s
+[mcx-infra@dransible ~]$ oc project openshift-ingress
+Now using project "openshift-ingress" on server "https://api.drocp.mcxcdp.com:6443".
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS    RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   1/1     Running   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Running   0          65d
+[mcx-infra@dransible ~]$ oc get secret
+NAME                           TYPE                                  DATA   AGE
+builder-dockercfg-44vxd        kubernetes.io/dockercfg               1      3y326d
+builder-token-2j7vj            kubernetes.io/service-account-token   4      3y326d
+builder-token-679j7            kubernetes.io/service-account-token   4      3y326d
+default-dockercfg-fgscs        kubernetes.io/dockercfg               1      3y326d
+default-token-c7zd4            kubernetes.io/service-account-token   4      3y326d
+default-token-h9fms            kubernetes.io/service-account-token   4      3y326d
+deployer-dockercfg-9tzsx       kubernetes.io/dockercfg               1      3y326d
+deployer-token-6nh8s           kubernetes.io/service-account-token   4      3y326d
+deployer-token-tppv2           kubernetes.io/service-account-token   4      3y326d
+router-certs-default           kubernetes.io/tls                     2      727d
+router-dockercfg-vhmb4         kubernetes.io/dockercfg               1      3y326d
+router-metrics-certs-default   kubernetes.io/tls                     2      3y326d
+router-stats-default           Opaque                                2      3y326d
+router-token-6kjfx             kubernetes.io/service-account-token   4      3y326d
+router-token-9j7hg             kubernetes.io/service-account-token   4      3y326d
+[mcx-infra@dransible ~]$ oc get secret router-certs-default -o yaml > router-certs-default.yaml
+[mcx-infra@dransible ~]$ cat router-certs-default.yaml
+apiVersion: v1
+data:
+  tls.crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSURaVENDQWsyZ0F3SUJBZ0lJUnVhampEbERSejB3RFFZSktvWklodmNOQVFFTEJRQXdKakVrTUNJR0ExVUUKQXd3YmFXNW5jbVZ6Y3kxdmNHVnlZWFJ2Y2tBeE56RTJNekl3TnpnNU1CNFhEVEkwTURVeU1URTVORGcwTmxvWApEVEkyTURVeU1URTVORGcwTjFvd0lqRWdNQjRHQTFVRUF3d1hLaTVoY0hCekxtUnliMk53TG0xamVHTmtjQzVqCmIyMHdnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFEWXUxenNwU0FQcW1ZS2RhZmkKSU9nM0RjdXJFTDQ5RDlpOUFsU0hRekJybUFsT1NyaUhQT3FEd0phMCszVzhKK0Jnd1BMOEpxRThFQ3hNaG1XMwpJV3ZDUnpjaDduZ0lKdGFEUy9CVnQxQVQwUHIycTFUbUNEU2VRNXJPZ0RVLy9qRjlZaDlvc25qOHZkR1NHc0FqClFiZXUrT2FTN1JPa3k3TWFCWGpjMVRKMFY3blJCSEJOM1NSRUxtOUl1K0dtbXk3cUQ5YWlmTGtURHg4OXRDVC8KOUtaRktubWVxeWdXWmt4NDcvZERxTmoxbHZjM2F2Umk3RFhldmxRb2R1Tkl2L1kvOEUvV2hoL1UzL3ZBbTZHUwoxUFJBWjhCSms3di9IUzRMeGdndGZMb1FuZ21TcU9jVzdIMjdXeXFBR1hwU0NDMjdJaHVDbnk3d0tWQlZ0c1VtCnFRZkJBZ01CQUFHamdab3dnWmN3RGdZRFZSMFBBUUgvQkFRREFnV2dNQk1HQTFVZEpRUU1NQW9HQ0NzR0FRVUYKQndNQk1Bd0dBMVVkRXdFQi93UUNNQUF3SFFZRFZSME9CQllFRklYVjJmbC8yWjFHVVUxdlRDdFU0MnJOSHJBOQpNQjhHQTFVZEl3UVlNQmFBRkdYcTlUNC84V1IyWi9MOUdMc1Q1MWhEU3k3QU1DSUdBMVVkRVFRYk1CbUNGeW91CllYQndjeTVrY205amNDNXRZM2hqWkhBdVkyOXRNQTBHQ1NxR1NJYjNEUUVCQ3dVQUE0SUJBUUF4dng3SWlnRG0KOVc3T0twT3hMQWZsN1Faa1NEZWs3SE5wN01acTRML3BpazJoK0d0RFNKdGl0YXM2a2JtcFFuWHhXYTk0dkk2ZwpNYVllYnZ5ZTU3dEJieGpSQW1HZE83WDZuYVRqSWY4Yzh6YVZiQjNFSkhGT0xCQUt6U3JUZ2FPNkFwRnliNGJBClZwclhnamxETlBSdWxXanllYW01TzBNQ0xUc0NENDIrcjJyN2szcVljUUwyVk1mclp5eGpMaWt3SWVHUnRrMWMKVXVMRitkMEc1ZURWRWQxdjkwRlI2dHk0eDlVcHNoNVdPTTdGMmE4bURYY0ROaWxvYmxXWFk3bmZXYjN5T0Q1VgoyZ0NaQWNwY1pFaDR1UmtVUi9tV2hxdkhGSjlvSURUdEVVMjl1dmRDb2ZoK0ZOdU5Welg0YVdUb3p0TWwvWnVyCm1YUUJBZ2FRMTJlRQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCi0tLS0tQkVHSU4gQ0VSVElGSUNBVEUtLS0tLQpNSUlERERDQ0FmU2dBd0lCQWdJQkFUQU5CZ2txaGtpRzl3MEJBUXNGQURBbU1TUXdJZ1lEVlFRRERCdHBibWR5ClpYTnpMVzl3WlhKaGRHOXlRREUzTVRZek1qQTNPRGt3SGhjTk1qUXdOVEl4TVRrME5qSTRXaGNOTWpZd05USXgKTVRrME5qSTVXakFtTVNRd0lnWURWUVFEREJ0cGJtZHlaWE56TFc5d1pYSmhkRzl5UURFM01UWXpNakEzT0RrdwpnZ0VpTUEwR0NTcUdTSWIzRFFFQkFRVUFBNElCRHdBd2dnRUtBb0lCQVFETHNVbXZzM0Z1d2l1ai9VZjI0a0NMCmNXaEVZLzYzRG9TUzFoemV1ZE1BbHI2OVh4WWNOMnZzd0kxaVRFS0psRTRVVXJrVmRlbE5ZaHVLNFVZS1VSZ0oKQUNpcllpRGYzaDd4Qlg2KzhWaVpLV0x3WGVtNXVyelJUa1FFTVZ2VDdCNlFPcEJYOTVGVHdTenlvbEpDRGUrSQpzRERQVDRMdVFqUDg5TU9aMW8xa2c4enhMY0VSNU5FajZ4WXhCakQ4b3l5OVlLNTJoWmgxaXhIOHlGWmpkTW1rCmNpcy8xc0xiRk5CR0VIditmRCt3YlF0ZGNjcGZJcXgwN1dWOG1TVlhDNVNGbDAyTUNUNG1leDlnb3h3NlFiSjYKdjREeFlmb29JQ29Zd0NsaU1hQldTRUN1aDJwN1ZHbTZsczVHbzY5aWIrSjRoeFpKbUJiUGY2NWNCSUEvV2hIYgpBZ01CQUFHalJUQkRNQTRHQTFVZER3RUIvd1FFQXdJQ3BEQVNCZ05WSFJNQkFmOEVDREFHQVFIL0FnRUFNQjBHCkExVWREZ1FXQkJSbDZ2VStQL0ZrZG1meS9SaTdFK2RZUTBzdXdEQU5CZ2txaGtpRzl3MEJBUXNGQUFPQ0FRRUEKbGhQM1h4dnBrb2JQK0wzMXIxQ2tvbmF1RkplK3M5TXhZb2xlSWZSdS9Wc0JHRmJEazBRNm02SVViSjFEN25ZOApjVEdDZmdxaHhOcmRsdUFINTJ3QVZMYWpTdHUwY1loaGZ2YXZXdWRSL3hUNEdMNE1CWGZ1WkNXd1NDa2NhVWNZClE0MnhrOHg0UkZjS1Q0QUsya0F4M0lJWG1HZUR4U0JwVkN0QVJDMmQyN0g4c1AyN1pDTmRuVnNENTNGaG16TXgKRXF0ZGFZM3dSdmJWWnd3WkdUS2xyUWFYOHpvSGwvTU9XSEF3TXBuZ2UzS1lwaTlDV2NzNGxYaWRSdUJ3emMwLwpCRUZsdlJCWExkNWZKcEp0Q0FQZllXZXM4K3YrR1ozalZuWHFPWWdLTktyQjN4a0FaVjVWb1dqUHZPc1FnQVAwCmVXcHhQcWg1ZmVBZC9KMFMwUDBxbEE9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+  tls.key: LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVktLS0tLQpNSUlFcGdJQkFBS0NBUUVBMkx0YzdLVWdENnBtQ25XbjRpRG9OdzNMcXhDK1BRL1l2UUpVaDBNd2E1Z0pUa3E0Cmh6enFnOENXdFB0MXZDZmdZTUR5L0NhaFBCQXNUSVpsdHlGcndrYzNJZTU0Q0NiV2cwdndWYmRRRTlENjlxdFUKNWdnMG5rT2F6b0ExUC80eGZXSWZhTEo0L0wzUmtockFJMEczcnZqbWt1MFRwTXV6R2dWNDNOVXlkRmU1MFFSdwpUZDBrUkM1dlNMdmhwcHN1NmcvV29ueTVFdzhmUGJRay8vU21SU3A1bnFzb0ZtWk1lTy8zUTZqWTlaYjNOMnIwCll1dzEzcjVVS0hialNMLzJQL0JQMW9ZZjFOLzd3SnVoa3RUMFFHZkFTWk83L3gwdUM4WUlMWHk2RUo0Smtxam4KRnV4OXUxc3FnQmw2VWdndHV5SWJncDh1OENsUVZiYkZKcWtId1FJREFRQUJBb0lCQVFDcnZ4NE9NWFJNdGIyVApBRlYvcnBBV1FJcHJEeU9TQStLL05QK0RDTTF3RmRVYUE4QmkrdlRrWDFPT0s4N0t3ZGJmRlVmNFpTeFVDb1R3ClIzaUhQS2JHRitVcXNHelNHT1RZdXU3REhqY0kzUXhqT0xaWWE1dzI1bC9nMEZ4aVQ2OHNLdnUwM2VsZWI1V0oKY0VWZUt3L0NTbDk5Z3YyVUZBL2p5UDVVRVdhZ0pnY0ZsNE1PdEdlVjhhd2t1bmkvQmpienJzak44d1VLU0d6ZQoxMWY1RGdRNHAweEdPSlZPZkZUc2tMN0ZER3hqeHRPRStQOENyTlV0Uk9QRXFHZEp3eHpwQk1TQWRBbGE5S0hkCldndzRtd3dEMVRHdGhTL1Ricml2RWYyaDNRdTQwUEM0aTR2bndOUmhEVDIrUXhZdmxVc3lqNnFuWmEzNFo5U2cKYUVpTDdHTFpBb0dCQVBOMHFkcGJ6OGZUcFI4Y2RyZWtKS014N2VUczdLWG4xT2wvTDhiUjJGTzVZYVNHOVgxSApWa3hPeE9TcUNyN2Rmd0NnaGZ3NWhvNTFIQ3pJR0ZyVFQ5MXdFbi9UMjNreVN0SDlVQ2VJdUh5bVU2cjc3d0pqCm1QdkNqZWMwTGZSV0ZaL2hDdjlOVjRtYitkM1JzSU5PWUFCZ2I3MTliRGJjU3RudkFEb0c2MXk3QW9HQkFPUG0KTWZIeURnbzNjdEMxVC8zVFdBRDFnNUo0akdJREZlVVFncktnbzRtaUNiS21HQmsxOVkyQkJsVXFzNkxTcnI3Qwp3MC9kcy9qUXJRWFc2TFplcHd1Nmw5R0F2eGJBdUg0WUQyRmhOMVE1Z2NEaFNGZTZRMHZYT0Z5b3NLYTVUQm1PCkpONU1CekgzY2NvRzNpU08ycUZGOEtOekhKcFV4UU1mWnAxU2N3T3pBb0dCQUlMRG1ldllQcDFsVjU2RFNselAKQklMSGNiRHhkUmFUbEMrcWlmM3ZmcE5SMGxsdHgvUDNXaW40Y1JjbElrcHNiQ2ZwRUs1dU01RFc1RUJGWlpkNwpRcjE4MGVMbzUweU1yOVZraXlZQThKNjdNOXQySUdXWEczZTJnME81S2luQUJ6TnR5OXRmTG5LU1hiNUFQOS8zCk8rZFg1UXpSamt0VlBic2EvWE10ZmtPN0FvR0JBTjVrRng4RDEwR1BCR0s0WEJ2VXJrOFpSbENiaEZwc3FtUUMKclpmRWZISGxodE1uaytLZUxrWHN2NUpDZmxPSWhtK3V2VXRsaktka2MwTjhpVkRWb3VzbUpkcVNhV2E1b0ErawpTUFg5R1RIK2dDa0piai8xaXBBcXNGeHpYUmNGUVVhNjJDMTVRWmczNEhtR0pDYkdwSUMyTUhJLzlZeUE1bFA2CnczY0lLeVpUQW9HQkFQSlJNWDZrd21WTFJ5dTZtNi9veU9BM2RQS3VCelM5OUFBY2t4RndsRU1vUXNnZG0xcnQKNGZveEJzaksybWx6cEQzdUozakF1MEQxL0JVZW5YcGdyVGdoNFFWVmZNd2d4TzVGangvVkprRlJnb0NFUjVTWAo4OU5TZkxieTJEZTIrOGswYUpjZlh3MW1CdjdET3Z1REV2QW5jMllvYU14UStLQzNJN2U1ZlNaWgotLS0tLUVORCBSU0EgUFJJVkFURSBLRVktLS0tLQo=
+kind: Secret
+metadata:
+  creationTimestamp: "2024-05-21T19:48:47Z"
+  name: router-certs-default
+  namespace: openshift-ingress
+  ownerReferences:
+  - apiVersion: apps/v1
+    controller: true
+    kind: Deployment
+    name: router-default
+    uid: a5735d68-f82a-46e3-ae52-2c8849b19568
+  resourceVersion: "1261313570"
+  uid: 917353a6-e9c2-4fab-b9d5-ec5487fdd82c
+type: kubernetes.io/tls
+[mcx-infra@dransible ~]$ oc delete secret router-certs-default
+secret "router-certs-default" deleted
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get deployment
+NAME             READY   UP-TO-DATE   AVAILABLE   AGE
+router-default   2/2     2            2           3y326d
+[mcx-infra@dransible ~]$ oc rollout restart deployment/router-default
+deployment.apps/router-default restarted
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get secret router-certs-default
+NAME                   TYPE                DATA   AGE
+router-certs-default   kubernetes.io/tls   2      12s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   1/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Running       0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          16s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   1/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Running       0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          19s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   1/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Running       0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          21s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   1/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Running       0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          23s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Running       0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          25s
+[mcx-infra@dransible ~]$ oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   True        True          False      10s      OAuthServerDeploymentProgressing: deployment/oauth-openshift.openshift-authentication: 1/3 pods have been updated to the latest generation and 2/3 pods are available
+baremetal                                  4.18.30   True        False         False      3y326d
+cloud-controller-manager                   4.18.30   True        False         False      3y326d
+cloud-credential                           4.18.30   True        False         False      3y326d
+cluster-autoscaler                         4.18.30   True        False         False      3y326d
+config-operator                            4.18.30   True        False         False      3y326d
+console                                    4.18.30   True        False         False      8s
+control-plane-machine-set                  4.18.30   True        False         False      2y294d
+csi-snapshot-controller                    4.18.30   True        False         False      3y7d
+dns                                        4.18.30   True        False         False      3y326d
+etcd                                       4.18.30   True        False         False      3y326d
+image-registry                             4.18.30   True        False         False      450d
+ingress                                    4.18.30   True        True          False      65d      ingresscontroller "default" is progressing: IngressControllerProgressing: One or more status conditions indicate progressing: DeploymentRollingOut=True (DeploymentRollingOut: Waiting for router deployment rollout to finish: 1 out of 2 new replica(s) have been updated......
+insights                                   4.18.30   True        False         False      3y326d
+kube-apiserver                             4.18.30   True        False         False      3y326d
+kube-controller-manager                    4.18.30   True        False         False      3y326d
+kube-scheduler                             4.18.30   True        True          False      3y326d   NodeInstallerProgressing: 3 nodes are at revision 28; 0 nodes have achieved new revision 29
+kube-storage-version-migrator              4.18.30   True        False         False      65d
+machine-api                                4.18.30   True        False         False      3y326d
+machine-approver                           4.18.30   True        False         False      3y326d
+machine-config                             4.18.30   True        False         False      181d
+marketplace                                4.18.30   True        False         False      3y326d
+monitoring                                 4.18.30   True        False         False      65d
+network                                    4.18.30   True        False         False      3y326d
+node-tuning                                4.18.30   True        False         False      58d
+olm                                        4.18.30   True        False         False      65d
+openshift-apiserver                        4.18.30   True        False         False      49d
+openshift-controller-manager               4.18.30   True        False         False      2y294d
+openshift-samples                          4.18.30   True        False         False      170d
+operator-lifecycle-manager                 4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-catalog         4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-packageserver   4.18.30   True        False         False      65d
+service-ca                                 4.18.30   True        False         False      3y326d
+storage                                    4.18.30   True        False         False      3y326d
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS              RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Terminating         0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating         0          65d
+router-default-f869c6954-6tw2w   1/1     Running             0          33s
+router-default-f869c6954-jrqgr   0/1     ContainerCreating   0          1s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          35s
+router-default-f869c6954-jrqgr   1/1     Running       0          3s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          37s
+router-default-f869c6954-jrqgr   1/1     Running       0          5s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          39s
+router-default-f869c6954-jrqgr   1/1     Running       0          7s
+[mcx-infra@dransible ~]$ oc get mcp
+NAME     CONFIG                                             UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
+master   rendered-master-0e10a2b17276d3e331f7ec6c8a6080ea   True      False      False      3              3                   3                     0                      3y326d
+worker   rendered-worker-64a773ecdebe09ee90ccdf0ab8256657   True      False      False      14             14                  14                    0                      3y326d
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Terminating   0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          44s
+router-default-f869c6954-jrqgr   1/1     Running       0          12s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-lpj2w   0/1     Completed     0          65d
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          46s
+router-default-f869c6954-jrqgr   1/1     Running       0          14s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          48s
+router-default-f869c6954-jrqgr   1/1     Running       0          16s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          50s
+router-default-f869c6954-jrqgr   1/1     Running       0          18s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          51s
+router-default-f869c6954-jrqgr   1/1     Running       0          19s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          54s
+router-default-f869c6954-jrqgr   1/1     Running       0          22s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   1/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          57s
+router-default-f869c6954-jrqgr   1/1     Running       0          25s
+[mcx-infra@dransible ~]$ oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   True        True          False      43s      OAuthServerDeploymentProgressing: deployment/oauth-openshift.openshift-authentication: 2/3 pods have been updated to the latest generation and 2/3 pods are available
+baremetal                                  4.18.30   True        False         False      3y326d
+cloud-controller-manager                   4.18.30   True        False         False      3y326d
+cloud-credential                           4.18.30   True        False         False      3y326d
+cluster-autoscaler                         4.18.30   True        False         False      3y326d
+config-operator                            4.18.30   True        False         False      3y326d
+console                                    4.18.30   True        False         False      41s
+control-plane-machine-set                  4.18.30   True        False         False      2y294d
+csi-snapshot-controller                    4.18.30   True        False         False      3y7d
+dns                                        4.18.30   True        False         False      3y326d
+etcd                                       4.18.30   True        False         False      3y326d
+image-registry                             4.18.30   True        False         False      450d
+ingress                                    4.18.30   True        True          False      65d      ingresscontroller "default" is progressing: IngressControllerProgressing: One or more status conditions indicate progressing: DeploymentRollingOut=True (DeploymentRollingOut: Waiting for router deployment rollout to finish: 1 of 2 updated replica(s) are available......
+insights                                   4.18.30   True        False         False      3y326d
+kube-apiserver                             4.18.30   True        False         False      3y326d
+kube-controller-manager                    4.18.30   True        True          False      3y326d   NodeInstallerProgressing: 3 nodes are at revision 47; 0 nodes have achieved new revision 48
+kube-scheduler                             4.18.30   True        True          False      3y326d   NodeInstallerProgressing: 3 nodes are at revision 28; 0 nodes have achieved new revision 29
+kube-storage-version-migrator              4.18.30   True        False         False      65d
+machine-api                                4.18.30   True        False         False      3y326d
+machine-approver                           4.18.30   True        False         False      3y326d
+machine-config                             4.18.30   True        False         False      181d
+marketplace                                4.18.30   True        False         False      3y326d
+monitoring                                 4.18.30   True        False         False      65d
+network                                    4.18.30   True        False         False      3y326d
+node-tuning                                4.18.30   True        False         False      58d
+olm                                        4.18.30   True        False         False      65d
+openshift-apiserver                        4.18.30   True        False         False      49d
+openshift-controller-manager               4.18.30   True        False         False      2y294d
+openshift-samples                          4.18.30   True        False         False      170d
+operator-lifecycle-manager                 4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-catalog         4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-packageserver   4.18.30   True        False         False      65d
+service-ca                                 4.18.30   True        False         False      3y326d
+storage                                    4.18.30   True        False         False      3y326d
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          64s
+router-default-f869c6954-jrqgr   1/1     Running       0          32s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          65s
+router-default-f869c6954-jrqgr   1/1     Running       0          33s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          67s
+router-default-f869c6954-jrqgr   1/1     Running       0          35s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          69s
+router-default-f869c6954-jrqgr   1/1     Running       0          37s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          75s
+router-default-f869c6954-jrqgr   1/1     Running       0          43s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          77s
+router-default-f869c6954-jrqgr   1/1     Running       0          45s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS        RESTARTS   AGE
+router-default-cbb6c6fb8-xbk5j   0/1     Terminating   0          65d
+router-default-f869c6954-6tw2w   1/1     Running       0          82s
+router-default-f869c6954-jrqgr   1/1     Running       0          50s
+[mcx-infra@dransible ~]$ oc get po
+NAME                             READY   STATUS    RESTARTS   AGE
+router-default-f869c6954-6tw2w   1/1     Running   0          118s
+router-default-f869c6954-jrqgr   1/1     Running   0          86s
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.18.30   True        False         False      38s
+baremetal                                  4.18.30   True        False         False      3y326d
+cloud-controller-manager                   4.18.30   True        False         False      3y326d
+cloud-credential                           4.18.30   True        False         False      3y326d
+cluster-autoscaler                         4.18.30   True        False         False      3y326d
+config-operator                            4.18.30   True        False         False      3y326d
+console                                    4.18.30   True        False         False      102s
+control-plane-machine-set                  4.18.30   True        False         False      2y294d
+csi-snapshot-controller                    4.18.30   True        False         False      3y7d
+dns                                        4.18.30   True        False         False      3y326d
+etcd                                       4.18.30   True        False         False      3y326d
+image-registry                             4.18.30   True        False         False      450d
+ingress                                    4.18.30   True        False         False      65d
+insights                                   4.18.30   True        False         False      3y326d
+kube-apiserver                             4.18.30   True        False         False      3y326d
+kube-controller-manager                    4.18.30   True        True          False      3y326d   NodeInstallerProgressing: 2 nodes are at revision 47; 1 node is at revision 48
+kube-scheduler                             4.18.30   True        True          False      3y326d   NodeInstallerProgressing: 3 nodes are at revision 28; 0 nodes have achieved new revision 29
+kube-storage-version-migrator              4.18.30   True        False         False      65d
+machine-api                                4.18.30   True        False         False      3y326d
+machine-approver                           4.18.30   True        False         False      3y326d
+machine-config                             4.18.30   True        False         False      181d
+marketplace                                4.18.30   True        False         False      3y326d
+monitoring                                 4.18.30   True        False         False      65d
+network                                    4.18.30   True        False         False      3y326d
+node-tuning                                4.18.30   True        False         False      58d
+olm                                        4.18.30   True        False         False      65d
+openshift-apiserver                        4.18.30   True        False         False      49d
+openshift-controller-manager               4.18.30   True        False         False      2y294d
+openshift-samples                          4.18.30   True        False         False      170d
+operator-lifecycle-manager                 4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-catalog         4.18.30   True        False         False      3y326d
+operator-lifecycle-manager-packageserver   4.18.30   True        False         False      65d
+service-ca                                 4.18.30   True        False         False      3y326d
+storage                                    4.18.30   True        False         False      3y326d
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get secret router-certs-default -o yaml -n openshift-ingress | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=May 19 02:11:24 2026 GMT
+notAfter=May 18 02:11:25 2028 GMT
+issuer=CN = ingress-operator@1779156585
+subject=CN = *.apps.drocp.mcxcdp.com
+[mcx-infra@dransible ~]$
+[mcx-infra@dransible ~]$ oc get secret router-ca -oyaml -n openshift-ingress-operator | grep crt | awk '{print $2}' | base64 -d | openssl x509 -noout -dates -issuer -subject
+notBefore=May 19 02:09:44 2026 GMT
+notAfter=May 18 02:09:45 2028 GMT
+issuer=CN = ingress-operator@1779156585
+subject=CN = ingress-operator@1779156585
+[mcx-infra@dransible ~]$

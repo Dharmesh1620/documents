@@ -1,0 +1,84 @@
+For OCP Worker Node:
+
+================================================================================================================================
+
+Preparing a RHEL compute node 
+
+Register the Server
+
+#subscription-manager register --username=<user_name> --password=<password>
+
+List the available subscriptions
+
+#subscription-manager list --available --matches '*OpenShift*'
+
+Attached the pool id
+
+#subscription-manager attach --pool=<pool_id>
+
+Disable the all repos 
+
+#subscription-manager repos --disable="*"
+
+Enable the below Repos
+
+#subscription-manager repos --enable="rhel-8-for-x86_64-baseos-rpms" --enable="rhel-8-for-x86_64-appstream-rpms" --enable="rhocp-4.14-for-rhel-8-x86_64-rpms" --enable="fast-datapath-for-rhel-8-x86_64-rpms"
+
+Disable the Firewall
+
+#systemctl disable --now firewalld.service
+
+====================================================================================================================================
+
+Prepare the Ansible Node to Add the Worker Node
+
+Register the server with cdn portal
+#subscription-manager register --username=<user_name> --password=<password>
+
+List the available subscriptions
+
+#subscription-manager list --available --matches '*OpenShift*'
+
+Attached the pool id
+
+#subscription-manager attach --pool=<pool_id>
+
+Enable the repos 
+
+#subscription-manager repos --enable="rhel-8-for-x86_64-baseos-rpms" --enable="rhel-8-for-x86_64-appstream-rpms" --enable="rhocp-4.14-for-rhel-8-x86_64-rpms"
+
+Install the Package 
+
+#yum install openshift-ansible openshift-clients jq
+
+
+Create the Host inventory for worker Node
+=============================================
+
+
+[all:vars]
+ansible_user=root
+#ansible_become=True
+
+openshift_kubeconfig_path="~/.kube/config"
+
+[new_workers]
+mycluster-rhel8-0.example.com
+mycluster-rhel8-1.example.com
+
+
+Navigate to the Ansible playbook directory:
+
+#cd /usr/share/ansible/openshift-ansible
+
+Run the playbook==
+
+#ansible-playbook -i /<path>/inventory/hosts playbooks/scaleup.yml 
+
+Check the CSR 
+
+#oc get csr
+
+Approve the pending CSR
+
+#oc get csr -o name | xargs  oc adm certificate approve

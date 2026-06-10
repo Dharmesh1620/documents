@@ -1,0 +1,54 @@
+
+
+ 
+oc new-project gru
+oc create deployment scala --image=quay.io/redhattraining/hello-world-nginx
+
+oc new-project lerna
+oc create deployment hydra --image=quay.io/redhattraining/hello-world-nginx
+
+oc new-project area51
+oc new-app --name=oxcart --image=quay.io/redhattraining/hello-world-nginx
+echo "openssl req -x509 -sha256 -nodes -days 365 -newkey rsa:4096 -keyout=private.key -out=certificate.cert" > newcert.sh
+
+oc new-project ascii-movie
+
+
+oc new-project math
+oc create deployment qed --image=quay.io/redhattraining/hello-world-nginx
+
+
+oc new-project apples
+oc create deployment oranges  --image=quay.io/redhattraining/hello-world-nginx
+oc create service clusterip orange --tcp 80:8080
+oc expose service orange 
+
+oc new-project mercury
+oc new-app --name atlas  --image=quay.io/redhattraining/hello-world-nginx
+oc set resources deployment/atlas --requests=memory=80Gi
+oc scale deploy/atlas --replicas 0
+oc scale deploy/atlas --replicas 1
+
+oc new-project elementum
+
+
+oc new-project database
+oc create deployment mysql  --image=quay.io/redhattraining/hello-world-nginx
+oc label pod $(oc get pod -n database -o jsonpath='{.items[0].metadata.name}') network.openshift.io/policy-group=database -n database
+
+
+oc new-project checker
+oc label ns checker team=devsecops
+oc create deployment web-mysql  --image=quay.io/redhattraining/hello-world-nginx
+oc label pod $(oc get pod -n checker -o jsonpath='{.items[0].metadata.name}') deployemnt=web-mysql -n checker
+
+oc new-project page
+
+oc project default
+
+
+
+
+
+
+

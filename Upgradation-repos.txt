@@ -1,0 +1,93 @@
+#oc get clusterversion
+#oc get node
+#oc get co
+#oc get mcp
+#oc get pod -A | grep -Evi "Running|Completed"
+
+
+[root@dcregistry release-signatures]# oc get clusterversion
+NAME      VERSION   AVAILABLE   PROGRESSING   SINCE   STATUS
+version   4.14.43   True        False         314d    Cluster version is 4.14.43
+[root@dcregistry release-signatures]# oc get no
+NAME                        STATUS   ROLES    AGE      VERSION
+dckafka1.dcocp.mcxcdp.com   Ready    worker   3y60d    v1.27.16+03a907c
+dckafka2.dcocp.mcxcdp.com   Ready    worker   3y168d   v1.27.16+03a907c
+dckafka3.dcocp.mcxcdp.com   Ready    worker   3y168d   v1.27.16+03a907c
+dcmas11.dcocp.mcxcdp.com    Ready    master   3y168d   v1.27.16+03a907c
+dcmas12.dcocp.mcxcdp.com    Ready    master   3y168d   v1.27.16+03a907c
+dcmas13.dcocp.mcxcdp.com    Ready    master   3y168d   v1.27.16+03a907c
+dcrms11.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms12.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms13.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms14.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms15.dcocp.mcxcdp.com    Ready    worker   324d     v1.27.16+03a907c
+dcrms16.dcocp.mcxcdp.com    Ready    worker   69d      v1.27.16+03a907c
+dcrms17.dcocp.mcxcdp.com    Ready    worker   68d      v1.27.16+03a907c
+dcrms21.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms22.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms23.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+dcrms24.dcocp.mcxcdp.com    Ready    worker   3y168d   v1.27.16+03a907c
+[root@dcregistry release-signatures]# oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.14.43   True        False         False      5d1h
+baremetal                                  4.14.43   True        False         False      3y168d
+cloud-controller-manager                   4.14.43   True        False         False      3y168d
+cloud-credential                           4.14.43   True        False         False      3y168d
+cluster-autoscaler                         4.14.43   True        False         False      3y168d
+config-operator                            4.14.43   True        False         False      3y168d
+console                                    4.14.43   True        False         False      33d
+control-plane-machine-set                  4.14.43   True        False         False      2y137d
+csi-snapshot-controller                    4.14.43   True        False         False      2y204d
+dns                                        4.14.43   True        False         False      314d
+etcd                                       4.14.43   True        False         False      3y168d
+image-registry                             4.14.43   True        False         False      2y138d
+ingress                                    4.14.43   True        False         False      461d
+insights                                   4.14.43   True        False         False      3y168d
+kube-apiserver                             4.14.43   True        False         False      3y168d
+kube-controller-manager                    4.14.43   True        False         False      3y168d
+kube-scheduler                             4.14.43   True        False         False      3y168d
+kube-storage-version-migrator              4.14.43   True        False         False      196d
+machine-api                                4.14.43   True        False         False      3y168d
+machine-approver                           4.14.43   True        False         False      3y168d
+machine-config                             4.14.43   True        False         False      90d
+marketplace                                4.14.43   True        False         False      3y168d
+monitoring                                 4.14.43   True        False         False      188d
+network                                    4.14.43   True        False         False      3y168d
+node-tuning                                4.14.43   True        False         False      314d
+openshift-apiserver                        4.14.43   True        False         False      432d
+openshift-controller-manager               4.14.43   True        False         False      2y137d
+openshift-samples                          4.14.43   True        False         False      314d
+operator-lifecycle-manager                 4.14.43   True        False         False      3y168d
+operator-lifecycle-manager-catalog         4.14.43   True        False         False      3y168d
+operator-lifecycle-manager-packageserver   4.14.43   True        False         False      314d
+service-ca                                 4.14.43   True        False         False      3y168d
+storage                                    4.14.43   True        False         False      3y168d
+[root@dcregistry release-signatures]# oc get mcp
+NAME     CONFIG                                             UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
+master   rendered-master-431f6549b0d07dbfd73cbd952516a1df   True      False      False      3              3                   3                     0                      3y168d
+worker   rendered-worker-cf31751039e9e372f2283383d7c60263   True      False      False      14             14                  14                    0                      3y168d
+[root@dcregistry release-signatures]# oc get pod -A | grep -Evi "Running|Completed"
+NAMESPACE                                          NAME                                                              READY   STATUS             RESTARTS         AGE
+openshift-must-gather-g4stj                        must-gather-vc8xm                                                 1/2     NotReady           0                189d
+openshift-must-gather-vhnwm                        must-gather-8sqc9                                                 1/2     NotReady           0                298d
+test-powermax                                      powermax-node-8vtfn                                               1/2     CrashLoopBackOff   10 (93s ago)     28m
+test-powermax                                      powermax-node-c9h4g                                               1/2     CrashLoopBackOff   10 (98s ago)     28m
+[root@dcregistry release-signatures]#
+
+
+ 
+4.15.55
+oc adm upgrade --to-image=dcregistry.dcocp.mcxcdp.com:8443/openshift/release-images@sha256:3ff7652a165409a368a7cdc748c95efc17db0761d467cc85fb355cce14643602 --allow-explicit-upgrade=true
+4.16.45
+oc adm upgrade --to-image=dcregistry.dcocp.mcxcdp.com:8443/openshift/release-images@sha256:6d097cefdcc369ba328e25fdfbfcdeaabcecad38be4b3c12a99f2222f384a31c  --allow-explicit-upgrade=true
+
+
+subscription-manager repos --enable=rhocp-4.16-for-rhel-8-x86_64-rpms
+
+subscription-manager repos --enable=fast-datapath-for-rhel-8-x86_64-rpms
+
+
+ansible all -i hosts -m shell -a 'subscription-manager repos --enable=fast-datapath-for-rhel-8-x86_64-rpms'
+
+
+ #ansible all -i hosts_4.16 -m shell -a 'subscription-manager repos --disable=fast-datapath-for-rhel-8-x86_64-rpms --disable=rhocp-4.16-for-rhel-8-x86_64-rpms'

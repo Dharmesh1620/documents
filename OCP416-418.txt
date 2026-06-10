@@ -1,0 +1,147 @@
+[root@nfr-bastion ~]# date
+Sat Feb  7 09:35:40 IST 2026
+[root@nfr-bastion ~]# oc get clusterversion
+NAME      VERSION   AVAILABLE   PROGRESSING   SINCE   STATUS
+version   4.16.45   True        False         117d    Cluster version is 4.16.45
+[root@nfr-bastion ~]# oc get node
+NAME                             STATUS   ROLES    AGE      VERSION
+cclnfroitest.nfrocp.mcxnfr.com   Ready    worker   502d     v1.29.14+f3d9123
+nfrkafka1.nfrocp.mcxnfr.com      Ready    worker   3y241d   v1.29.14+f3d9123
+nfrkafka2.nfrocp.mcxnfr.com      Ready    worker   3y241d   v1.29.14+7b5d27f
+nfrkafka3.nfrocp.mcxnfr.com      Ready    worker   3y241d   v1.29.14+f3d9123
+nfrmas11.nfrocp.mcxnfr.com       Ready    master   3y241d   v1.29.14+a6b193c
+nfrmas12.nfrocp.mcxnfr.com       Ready    master   3y241d   v1.29.14+a6b193c
+nfrmas13.nfrocp.mcxnfr.com       Ready    master   3y241d   v1.29.14+a6b193c
+nfrrms11.nfrocp.mcxnfr.com       Ready    worker   3y241d   v1.29.14+7b5d27f
+nfrrms12.nfrocp.mcxnfr.com       Ready    worker   3y239d   v1.29.14+7b5d27f
+nfrrms13.nfrocp.mcxnfr.com       Ready    worker   3y239d   v1.29.14+f3d9123
+nfrrms14.nfrocp.mcxnfr.com       Ready    worker   3y239d   v1.29.14+f3d9123
+nfrrms15.nfrocp.mcxnfr.com       Ready    worker   231d     v1.29.14+f3d9123
+nfrrms21.nfrocp.mcxnfr.com       Ready    worker   3y239d   v1.29.14+f3d9123
+nfrrms22.nfrocp.mcxnfr.com       Ready    worker   3y239d   v1.29.14+7b5d27f
+nfrrms23.nfrocp.mcxnfr.com       Ready    worker   3y241d   v1.29.14+7b5d27f
+nfrrms24.nfrocp.mcxnfr.com       Ready    worker   3y239d   v1.29.14+7b5d27f
+[root@nfr-bastion ~]# oc get co
+NAME                                       VERSION   AVAILABLE   PROGRESSING   DEGRADED   SINCE    MESSAGE
+authentication                             4.16.45   True        False         False      13d
+baremetal                                  4.16.45   True        False         False      3y241d
+cloud-controller-manager                   4.16.45   True        False         False      3y241d
+cloud-credential                           4.16.45   True        False         False      3y241d
+cluster-autoscaler                         4.16.45   True        False         False      3y241d
+config-operator                            4.16.45   True        False         False      3y241d
+console                                    4.16.45   True        False         False      13d
+control-plane-machine-set                  4.16.45   True        False         False      2y210d
+csi-snapshot-controller                    4.16.45   True        False         False      2y274d
+dns                                        4.16.45   True        False         False      135d
+etcd                                       4.16.45   True        False         False      3y241d
+image-registry                             4.16.45   True        False         False      14d
+ingress                                    4.16.45   True        False         False      13d
+insights                                   4.16.45   True        False         False      3y241d
+kube-apiserver                             4.16.45   True        False         False      3y241d
+kube-controller-manager                    4.16.45   True        False         False      3y241d
+kube-scheduler                             4.16.45   True        False         False      3y241d
+kube-storage-version-migrator              4.16.45   True        False         False      13d
+machine-api                                4.16.45   True        False         False      3y241d
+machine-approver                           4.16.45   True        False         False      3y241d
+machine-config                             4.16.45   True        False         False      117d
+marketplace                                4.16.45   True        False         False      3y241d
+monitoring                                 4.16.45   True        False         False      13d
+network                                    4.16.45   True        False         False      3y241d
+node-tuning                                4.16.45   True        False         False      27d
+openshift-apiserver                        4.16.45   True        False         False      88d
+openshift-controller-manager               4.16.45   True        False         False      2y210d
+openshift-samples                          4.16.45   True        False         False      117d
+operator-lifecycle-manager                 4.16.45   True        False         False      3y241d
+operator-lifecycle-manager-catalog         4.16.45   True        False         False      3y241d
+operator-lifecycle-manager-packageserver   4.16.45   True        False         False      88d
+service-ca                                 4.16.45   True        False         False      3y241d
+storage                                    4.16.45   True        False         False      3y241d
+[root@nfr-bastion ~]# oc get mcp
+NAME     CONFIG                                             UPDATED   UPDATING   DEGRADED   MACHINECOUNT   READYMACHINECOUNT   UPDATEDMACHINECOUNT   DEGRADEDMACHINECOUNT   AGE
+master   rendered-master-674000ad6f77923a42b4075992f2c85e   True      False      False      3              3                   3                     0                      3y241d
+worker   rendered-worker-125e99c15048c416882376047c795063   True      False      False      13             13                  13                    0                      3y241d
+[root@nfr-bastion ~]#
+
+console-openshift-console.apps.nfrocp.mcxnfr.com
+
+
+mirror:
+  platform:
+    channels:
+    - name: stable-4.17
+      minVersion: 4.17.45
+      maxVersion: 4.17.45
+      shortestPath: true
+    - name: stable-4.18
+      minVersion: 4.18.30
+      maxVersion: 4.18.30
+      shortestPath: true
+  operators:
+
+  
+  4.17.45 nfrregistry.mcxnfr.com:8443/openshift/release-images@sha256:4f7b8774832b0928a98ffc519637a6e1e4fe085754a0e9d240104993f7ce940b
+  nfrregistry.mcxnfr.com:8443/openshift/release-images@sha256:4f7b8774832b0928a98ffc519637a6e1e4fe085754a0e9d240104993f7ce940b
+  
+  cat oc-mirror-workspace/results-1769456141/release-signatures/signature-sha256-4f7b8774832b0928.json
+  sha256-4f7b8774832b0928a98ffc519637a6e1e4fe085754a0e9d240104993f7ce940b
+  
+  4.18.30 nfrregistry.mcxnfr.com:8443/openshift/release-images@sha256:349912ef80ff71bdb591b36d8b3eca9df2446fa2497af08058d1777b8e0cf3ca
+  cat oc-mirror-workspace/results-1769456141/release-signatures/signature-sha256-349912ef80ff71bd.json
+  sha256-349912ef80ff71bdb591b36d8b3eca9df2446fa2497af08058d1777b8e0cf3ca
+  
+  
+  
+  Run below command from https://access.redhat.com/articles/7031404
+  oc -n openshift-config patch cm admin-acks --patch '{"data":{"ack-4.15-kube-1.29-api-removals-in-4.16":"true"}}' --type=merge
+  
+  oc -n openshift-config patch cm admin-acks --patch '{"data":{"ack-4.16-kube-1.30-api-removals-in-4.17":"true"}}' --type=merge
+  
+  
+  4.17.45
+  
+  #oc -n openshift-config patch cm admin-acks --patch '{"data":{"ack-4.16-kube-1.30-api-removals-in-4.17":"true"}}' --type=merge
+  #oc adm upgrade --to-image=nfrregistry.mcxnfr.com:8443/openshift/release-images@sha256:4f7b8774832b0928a98ffc519637a6e1e4fe085754a0e9d240104993f7ce940b --allow-explicit-upgrade=true
+  
+  
+  4.18.30
+  
+  #oc -n openshift-config patch cm admin-acks --patch '{"data":{"ack-4.17-kube-1.31-api-removals-in-4.18":"true"}}' --type=merge
+  #oc adm upgrade --to-image=nfrregistry.mcxnfr.com:8443/openshift/release-images@sha256:349912ef80ff71bdb591b36d8b3eca9df2446fa2497af08058d1777b8e0cf3ca --allow-explicit-upgrade=true
+  
+  
+  
+   #oc edit subscription cluster-logging -n openshift-logging -o yaml
+   ---> to change the stable version channel of operator
+  
+  
+  [root@nfrregistry cluster-logging]# cd oc-mirror-workspace/
+[root@nfrregistry oc-mirror-workspace]# ll
+total 0
+drwxr-x--- 2 root root  28 Feb  4 23:59 publish
+drwxr-x--- 4 root root 153 Feb  4 23:59 results-1770229749
+[root@nfrregistry oc-mirror-workspace]# cd results-1770229749/
+[root@nfrregistry results-1770229749]# ll
+total 12
+-rwxr-x--- 1 root root  237 Feb  4 23:59 catalogSource-cs-redhat-operator-index.yaml
+drwxr-x--- 2 root root    6 Feb  4 23:55 charts
+-rwxr-x--- 1 root root  803 Feb  4 23:59 imageContentSourcePolicy.yaml
+-rw-r----- 1 root root 1607 Feb  4 23:59 mapping.txt
+drwxr-x--- 2 root root    6 Feb  4 23:55 release-signatures
+[root@nfrregistry results-1770229749]# cat catalogSource-cs-redhat-operator-index.yaml
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: cs-redhat-operator-index
+  namespace: openshift-marketplace
+spec:
+  image: nfrregistry.mcxnfr.com:8443/redhat/redhat-operator-index:v4.18
+  sourceType: grpc
+[root@nfrregistry results-1770229749]# oc apply -f catalogSource-cs-redhat-operator-index.yaml
+catalogsource.operators.coreos.com/cs-redhat-operator-index created
+[root@nfrregistry results-1770229749]# oc apply -f imageContentSourcePolicy.yaml
+imagecontentsourcepolicy.operator.openshift.io/generic-0 configured
+imagecontentsourcepolicy.operator.openshift.io/operator-0 configured
+[root@nfrregistry results-1770229749]#
+
+  
+  
